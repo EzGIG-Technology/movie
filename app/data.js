@@ -1,10 +1,22 @@
 // ---------- constants ----------
-const LS_KEY = 'tapis-demo-v3';
+const LS_KEY = 'tapis-demo-v4';
 const OFFICER = 'Pn. Aisyah Rahman';
 const DIST = 'Studio Cahaya Timur Sdn Bhd';
 const RATE = 5;            // kadar contoh RM / minit (demo sahaja)
 const EXPRESS_MULT = 1.5;
 const PRECHECK_FEE = 500;
+// jenis media (LPF): SLA & bayaran pertama ialah contoh untuk perbincangan
+const MT = {
+  filem: { n: 'Filem pawagam', s: 'Filem', sla: 7, first: 500, unit: 'minit', rate: 5.6 },
+  pita: { n: 'Pita (TV)', s: 'Pita', sla: 5, first: 100, unit: 'jam', rate: 50 },
+  iklan: { n: 'Iklan', s: 'Iklan', sla: 2, first: 100, unit: 'tajuk', rate: 0 },
+  poster: { n: 'Poster & cetakan', s: 'Poster', sla: 2, first: 50, unit: 'tajuk', rate: 0 },
+  publisiti: { n: 'Bahan publisiti', s: 'Publisiti', sla: 2, first: 100, unit: 'tajuk', rate: 0 },
+};
+function mtypeOf(f) { return f.mtype || (f.platform === 'Televisyen' ? 'pita' : 'filem'); }
+function firstFee(f) { return MT[mtypeOf(f)].first; }
+function totalFee(f) { const m = MT[mtypeOf(f)]; if (m.unit === 'minit') return Math.max(m.first, Math.round(f.min * m.rate)); if (m.unit === 'jam') return Math.max(m.first, Math.ceil(f.min / 60) * m.rate); return m.first; }
+function balanceFee(f) { return Math.max(0, totalFee(f) - firstFee(f)); }
 
 const CATS = [
   { k: 'ganas',    n: 'Keganasan',                   c: '#c8102e', adv: 'Keganasan' },
@@ -27,7 +39,7 @@ const RATING_DESC = {
 };
 const RCLS = { U: 'u', P12: 'p12', '13': 'r13', '16': 'r16', '18': 'r18' };
 const RCOL = { U: '#0b84c6', P12: '#17a34a', '13': '#e0b400', '16': '#e07a10', '18': '#c8102e' };
-const STATUSES = ['Draf', 'Menunggu Bayaran', 'Diserahkan', 'Pra-saringan AI', 'Menunggu Semakan', 'Rujuk Panel', 'Pindaan Diminta', 'Rayuan', 'Diluluskan', 'Ditolak'];
+const STATUSES = ['Draf', 'Menunggu Bayaran', 'Diserahkan', 'Pra-saringan AI', 'Menunggu Semakan', 'Semakan Kedua', 'Pindaan Diminta', 'Kelulusan Pengerusi', 'Menunggu Baki', 'Rayuan', 'Diluluskan', 'Ditolak'];
 const OFFICERS = ['Pn. Aisyah Rahman', 'En. Faizal Osman', 'Cik Tan Mei Ling', 'En. Rajesh Kumar', 'Pn. Noraini Yusof'];
 function initials(n) { return String(n || '').replace(/^(Pn|En|Cik|Dr|Tn)\.\s*/, '').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
 const REJECT = [
@@ -37,9 +49,9 @@ const REJECT = [
   ['D', 'Mengagungkan jenayah, keganasan atau penyalahgunaan dadah'],
   ['E', 'Bahan serahan tidak lengkap atau salinan tidak sah'],
 ];
-const PANELS = ['Panel A', 'Panel B', 'Panel C', 'Panel D'];
+const PANELS = ['JAKIM', 'PDRM', 'MCMC', 'Lain-lain agensi'];
 function addDays(iso, d) { const x = new Date(iso); x.setDate(x.getDate() + d); return x.toISOString(); }
-function dueOf(f) { return addDays(f.resubmittedAt || f.submitted, f.express ? 2 : 7); }
+function dueOf(f) { return addDays(f.slaFrom || f.resubmittedAt || f.submitted, MT[mtypeOf(f)].sla); }
 function daysLeft(f) { const a = new Date(dueOf(f)); a.setHours(0, 0, 0, 0); const b = new Date(); b.setHours(0, 0, 0, 0); return Math.round((a - b) / 86400000); }
 const PRE_ST = ['Draf', 'Menunggu Bayaran'];
 const DONE_ST = ['Diluluskan', 'Ditolak'];
@@ -83,7 +95,7 @@ function ratingFromScores(sc) {
   if (m < 18) return 'U'; if (m < 34) return 'P12'; if (m < 52) return '13'; if (m < 76) return '16'; return '18';
 }
 function adviceFrom(sc) { return CATS.filter(c => (sc[c.k] || 0) >= 30).map(c => c.adv); }
-function fee(f) { let base = f.min * RATE; if (f.express) base *= EXPRESS_MULT; return base + (f.precheck ? PRECHECK_FEE : 0); }
+function fee(f) { return totalFee(f); }
 
 function mkFlags(defs) { return defs.map((d, i) => ({ id: 'f' + i, s: d[0], e: d[1], cat: d[2], sev: d[3], conf: d[4], d: d[5], v: null })); }
 function toSec(s) { const p = s.split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
@@ -133,6 +145,7 @@ function seed() {
         F('01:28:40', '01:31:00', 'ganas', 'Tinggi', 0.92, 'Tembak-menembak; mangsa rebah berdarah'),
         F('01:36:10', '01:36:40', 'seks', 'Rendah', 0.71, 'Adegan berpelukan dan ciuman ringkas'),
         F('01:44:05', '01:44:30', 'bahaya', 'Rendah', 0.66, 'Menunggang motosikal laju tanpa topi keledar'),
+        F('00:58:10', '00:58:40', 'seks', 'Rendah', 0.69, 'Pasangan sejenis berpegangan tangan di kelab (unsur LGBT)'),
       ]) },
   });
   // 2. family animation
@@ -147,11 +160,11 @@ function seed() {
         F('00:51:00', '00:51:45', 'seram', 'Rendah', 0.58, 'Adegan gelap di hutan dengan bunyi menakutkan ringan'),
       ]) },
   });
-  // 3. OTT series — self-classified 13, AI says 16
+  // 3. TV series (pita)
   films.push({
-    id: 'LPF-2026-0151', title: 'Kod Merah: Musim 2 (Ep. 1–8)', type: 'Siri penstriman', genre: 'Aksi', lang: 'Bahasa Inggeris', min: 360, platform: 'Penstriman',
-    dist: 'Platform Penstriman A', synopsis: 'Unit siber polis memburu sindiket penipuan dalam talian merentas sempadan.',
-    submitted: daysAgo(1, 11), status: 'Menunggu Semakan', express: false, precheck: false, year: 2026, selfRating: '13',
+    id: 'LPF-2026-0151', title: 'Kod Merah: Musim 2 (Ep. 1–8)', type: 'Siri TV', genre: 'Aksi', lang: 'Bahasa Inggeris', min: 360, platform: 'Televisyen',
+    dist: 'Seri Media', synopsis: 'Unit siber polis memburu sindiket penipuan dalam talian merentas sempadan.',
+    submitted: daysAgo(1, 11), status: 'Menunggu Semakan', express: false, precheck: false, year: 2026,
     ai: { done: true, progress: 100, rating: '16', conf: 0.84, panel: false,
       scores: { ganas: 64, seks: 22, bahasa: 70, dadah: 30, agama: 2, seram: 6, sensitif: 12, bahaya: 35 },
       flags: mkFlags([
@@ -194,20 +207,21 @@ function seed() {
     ok('LPF-2026-0127', 'Lari!', 'Filem cereka', 'Aksi', 'Bahasa Melayu', 104, 'Pawagam', 'Rantau Pictures', '18', ['Keganasan', 'Bahasa kesat'], 8, 'LPF/K/2026/02171', 2026, 'Seorang penghantar makanan menjadi saksi pembunuhan dan diburu sepanjang malam.'),
     ok('LPF-2026-0125', 'Hikayat Laksamana (Treler)', 'Treler', 'Drama', 'Bahasa Melayu', 2, 'Pawagam', 'Rantau Pictures', 'U', [], 9, 'LPF/K/2026/02166', 2026, 'Treler rasmi epik sejarah maritim.'),
     ok('LPF-2026-0119', 'Pasar Malam Mak Jah', 'Siri TV', 'Komedi', 'Bahasa Melayu', 300, 'Televisyen', 'Seri Media', 'U', [], 12, 'LPF/K/2026/02140', 2026, 'Siri komedi keluarga tentang gerai pasar malam warisan.'),
-    ok('LPF-2026-0117', 'Rimba Terlarang', 'Filem cereka', 'Seram', 'Bahasa Melayu', 95, 'Penstriman', 'Platform Penstriman B', '16', ['Seram', 'Keganasan'], 13, 'LPF/K/2026/02133', 2026, 'Sekumpulan pendaki tersesat di hutan yang tidak wujud dalam peta.'),
+    ok('LPF-2026-0117', 'Rimba Terlarang', 'Filem cereka', 'Seram', 'Bahasa Melayu', 95, 'Pawagam', 'Layar Perak Entertainment', '16', ['Seram', 'Keganasan'], 13, 'LPF/K/2026/02133', 2026, 'Sekumpulan pendaki tersesat di hutan yang tidak wujud dalam peta.'),
     ok('LPF-2026-0112', 'Jalan Pulang', 'Filem cereka', 'Drama', 'Bahasa Melayu', 117, 'Pawagam', 'Teratai Films', '13', ['Tema matang'], 16, 'LPF/K/2026/02110', 2026, 'Seorang anak perantau pulang menjaga bapanya yang menghidap demensia.'),
-    ok('LPF-2026-0108', 'Detektif Cilik', 'Siri penstriman', 'Keluarga / Animasi', 'Bahasa Melayu', 220, 'Penstriman', 'Animasi Nusantara Sdn Bhd', 'U', [], 18, 'LPF/K/2026/02092', 2026, 'Tiga sahabat sekolah rendah menyelesaikan misteri kecil di taman perumahan.'),
-    ok('LPF-2026-0101', 'Kota Tanpa Tidur', 'Siri penstriman', 'Aksi', 'Bahasa Melayu', 400, 'Penstriman', 'Platform Penstriman A', '18', ['Dadah / alkohol', 'Keganasan', 'Bahasa kesat'], 21, 'LPF/K/2026/02061', 2026, 'Kehidupan malam ibu kota dari mata seorang pemandu teksi.'),
+    ok('LPF-2026-0108', 'Detektif Cilik', 'Siri TV', 'Keluarga / Animasi', 'Bahasa Melayu', 220, 'Televisyen', 'Animasi Nusantara Sdn Bhd', 'U', [], 18, 'LPF/K/2026/02092', 2026, 'Tiga sahabat sekolah rendah menyelesaikan misteri kecil di taman perumahan.'),
+    ok('LPF-2026-0101', 'Kota Tanpa Tidur', 'Siri TV', 'Aksi', 'Bahasa Melayu', 400, 'Televisyen', 'Seri Media', '18', ['Dadah / alkohol', 'Keganasan', 'Bahasa kesat'], 21, 'LPF/K/2026/02061', 2026, 'Kehidupan malam ibu kota dari mata seorang pemandu teksi.'),
     ok('LPF-2026-0096', 'Layang-Layang Terakhir', 'Filem cereka', 'Drama', 'Bahasa Melayu', 92, 'Pawagam', 'Teratai Films', 'P12', ['Tema sedih'], 24, 'LPF/K/2026/02043', 2026, 'Seorang datuk dan cucunya membina layang-layang untuk pertandingan terakhir kampung.'),
     ok('LPF-2026-0090', 'Gelombang Merah', 'Dokumentari', 'Dokumentari', 'Bahasa Inggeris', 76, 'Televisyen', 'Seri Media', '13', ['Isu sensitif'], 27, 'LPF/K/2026/02015', 2026, 'Dokumentari tentang nelayan pantai timur dan perubahan iklim.'),
   );
   seedMore(films);
+  seedPost(films);
   return {
     films,
-    seq: { ref: 170, cert: 2201 },
+    seq: { ref: 170, cert: 2201, ad: 320, pb: 4200 },
     log: [
       { at: daysAgo(0, 9), who: 'Sistem', what: 'Serahan LPF-2026-0152 «Bayang di Bilik 7» diterima; bayaran FPX disahkan' },
-      { at: daysAgo(1, 16), who: 'Sistem', what: 'Pra-saringan AI selesai bagi «Kod Merah: Musim 2» — cadangan 16, klasifikasi kendiri platform 13' },
+      { at: daysAgo(1, 16), who: 'Sistem', what: 'Pra-saringan AI selesai bagi «Kod Merah: Musim 2» (pita) — cadangan 16' },
       { at: daysAgo(2, 12), who: 'Sistem', what: 'Pra-saringan AI selesai bagi «Senja di Pelabuhan» — cadangan 16' },
       { at: daysAgo(2, 16), who: OFFICER, what: 'Meminta pindaan bagi «Geng Motor Lebuh Raya»: 3 potongan untuk kelulusan 16' },
       { at: daysAgo(3, 15), who: OFFICER, what: 'Menolak «Jerat» (Kod C: keganasan melampau sebagai tema utama)' },
@@ -215,7 +229,7 @@ function seed() {
       { at: daysAgo(5, 11), who: DIST, what: 'Rayuan difailkan bagi «Bisikan Hutan Paya»; pendengaran Jawatankuasa Rayuan dijadualkan' },
       { at: daysAgo(6, 15), who: 'En. Rajesh Kumar', what: 'Meluluskan «Cinta Hujung Minggu» sebagai P12 (selari dengan AI)' },
     ],
-    payments: [],
+    payments: [], ads: seedAds(), asks: seedAsks(), pb: seedPB(), cfg: { showLoc: false },
   };
 }
 
@@ -256,24 +270,25 @@ function seedMore(films) {
     mk({ id: 'LPF-2026-0159', title: 'Lagu Untuk Ibu', genre: 'Drama', min: 97, dist: DIST, status: 'Menunggu Bayaran', d: 1, h: 17, synopsis: 'Seorang penyanyi jalanan pulang ke kampung untuk menunaikan janji terakhir kepada ibunya.' }),
     mk({ id: 'LPF-2026-0158', title: 'Kopitiam Lane', type: 'Siri TV', genre: 'Komedi', lang: 'Bahasa Inggeris', min: 264, platform: 'Televisyen', dist: SM, status: 'Diserahkan', d: 0, h: 7, synopsis: 'Tiga generasi pengusaha kopitiam di Ipoh berdepan rangkaian kafe moden.' }),
     mk({ id: 'LPF-2026-0157', title: 'Ratu Dodol', genre: 'Komedi', min: 102, dist: T, status: 'Pra-saringan AI', d: 0, h: 6, prog: 0, queued: 2, synopsis: 'Pertandingan dodol peringkat negeri bertukar menjadi perang antara dua keluarga.' }),
-    mk({ id: 'LPF-2026-0156', title: 'Banjir Kilat', type: 'Siri penstriman', genre: 'Aksi', min: 300, platform: 'Penstriman', dist: 'Platform Penstriman C', status: 'Menunggu Semakan', d: 1, selfRating: '13', synopsis: 'Pasukan penyelamat bomba berlumba dengan masa ketika banjir melanda bandar.' }),
+    mk({ id: 'LPF-2026-0156', title: 'Banjir Kilat', type: 'Siri TV', genre: 'Aksi', min: 300, platform: 'Televisyen', dist: SM, status: 'Menunggu Semakan', d: 1, synopsis: 'Pasukan penyelamat bomba berlumba dengan masa ketika banjir melanda bandar.' }),
     mk({ id: 'LPF-2026-0155', title: 'Mahjong Malam Raya', genre: 'Komedi', lang: 'Bahasa Kantonis', min: 104, dist: GL, status: 'Menunggu Semakan', assignee: 'Cik Tan Mei Ling', d: 2, synopsis: 'Sebuah keluarga Cina-Melayu berkumpul untuk Tahun Baru dan Hari Raya yang jatuh pada minggu sama.' }),
     mk({ id: 'LPF-2026-0154', title: 'Thangamana Vazhkai', genre: 'Drama', lang: 'Bahasa Tamil', min: 142, dist: KP, status: 'Menunggu Semakan', assignee: 'En. Rajesh Kumar', d: 3, synopsis: 'Kisah tiga beradik di estet getah Kedah yang memilih jalan hidup berbeza.' }),
-    mk({ id: 'LPF-2026-0153', title: 'Kapten Kancil', type: 'Siri penstriman', genre: 'Keluarga / Animasi', min: 240, platform: 'Penstriman', dist: AN, status: 'Menunggu Semakan', assignee: OFFICER, d: 9, selfRating: 'U', synopsis: 'Kancil yang cerdik mengetuai pelayaran untuk menyelamatkan pulau haiwan.' }),
+    mk({ id: 'LPF-2026-0153', title: 'Kapten Kancil', type: 'Siri TV', genre: 'Keluarga / Animasi', min: 240, platform: 'Televisyen', dist: AN, status: 'Menunggu Semakan', assignee: OFFICER, d: 9, synopsis: 'Kancil yang cerdik mengetuai pelayaran untuk menyelamatkan pulau haiwan.' }),
+    mk({ id: 'LPF-2026-0150', title: 'Hujan Bulan Disember', genre: 'Drama', min: 104, dist: DIST, status: 'Menunggu Baki', assignee: OFFICER, d: 5, synopsis: 'Seorang bekas guru muzik membuka semula sekolah lama di kampungnya selepas banjir besar.' }),
     mk({ id: 'LPF-2026-0147', title: 'Anak Bulan', genre: 'Drama', min: 109, dist: T, status: 'Menunggu Semakan', assignee: OFFICER, d: 4, synopsis: 'Seorang guru muda ditugaskan ke sekolah pedalaman Sarawak.' }),
-    mk({ id: 'LPF-2026-0146', title: 'Dendam Puaka Kebun Getah', genre: 'Seram', min: 96, dist: LP, status: 'Rujuk Panel', assignee: 'Pn. Noraini Yusof', d: 6, over: { agama: 58, seram: 79 }, synopsis: 'Penoreh getah diganggu selepas membuka semula kebun yang ditinggalkan.',
-      panel: { name: 'Panel B', at: daysAgo(-2, 10), by: 'Pn. Noraini Yusof', reason: 'Unsur khurafat dan ritual pemujaan (skor agama 58). Perlu pertimbangan panel sebelum klasifikasi.' } }),
+    mk({ id: 'LPF-2026-0146', title: 'Dendam Puaka Kebun Getah', genre: 'Seram', min: 96, dist: LP, status: 'Semakan Kedua', assignee: 'Pn. Noraini Yusof', d: 6, over: { agama: 58, seram: 79 }, synopsis: 'Penoreh getah diganggu selepas membuka semula kebun yang ditinggalkan.',
+      panel: { name: 'Semakan kedua · JAKIM', at: daysAgo(-2, 10), by: OFFICER, reason: 'Unsur khurafat dan ritual pemujaan (skor agama 58). Dicadangkan pandangan JAKIM sebelum klasifikasi.' } }),
     mk({ id: 'LPF-2026-0145', title: 'Geng Motor Lebuh Raya', genre: 'Aksi', min: 101, dist: DIST, status: 'Pindaan Diminta', assignee: OFFICER, d: 8, over: { bahaya: 82, ganas: 62 }, synopsis: 'Sekumpulan pelumba haram terjebak dengan sindiket kereta curi.',
       request: { by: OFFICER, at: daysAgo(2, 16), rating: '16', due: daysAgo(-12, 17), note: 'Filem boleh diluluskan sebagai 16 jika tiga adegan di bawah dipotong. Tanpa potongan, filem dinilai 18.',
         cuts: [C('00:41:10', '00:42:05', 'Aksi wheelie di lebuh raya dipaparkan secara terperinci (boleh ditiru)'), C('01:12:30', '01:13:00', 'Kaedah mengubah suai motosikal untuk lumba haram'), C('01:30:15', '01:30:40', 'Syot dekat kemalangan dengan kecederaan grafik')] } }),
     mk({ id: 'LPF-2026-0144', title: 'Bisikan Hutan Paya', genre: 'Seram', min: 92, dist: DIST, status: 'Rayuan', assignee: 'En. Faizal Osman', d: 16, over: { agama: 71, seram: 84 }, synopsis: 'Sepasang suami isteri berpindah ke rumah di tepi paya dan mula mendengar bisikan pada waktu malam.',
       appeal: { at: daysAgo(5, 11), hearing: daysAgo(-6, 10), grounds: 'Unsur ritual adalah sebahagian daripada naratif budaya dan bukan promosi amalan. Kami bersedia memotong adegan 00:58–01:01.', status: 'Menunggu Jawatankuasa Rayuan' } }),
-    mk({ id: 'LPF-2026-0143', title: 'Suara Rakyat', type: 'Dokumentari', genre: 'Dokumentari', lang: 'Bahasa Inggeris', min: 84, platform: 'Penstriman', dist: 'Platform Penstriman A', status: 'Ditolak', assignee: 'En. Faizal Osman', d: 14, over: { sensitif: 81 }, synopsis: 'Dokumentari tentang perhimpunan jalanan dan sentimen kaum.' }),
+    mk({ id: 'LPF-2026-0143', title: 'Suara Rakyat', type: 'Dokumentari', genre: 'Dokumentari', lang: 'Bahasa Inggeris', min: 84, platform: 'Televisyen', dist: SM, status: 'Ditolak', assignee: 'En. Faizal Osman', d: 14, over: { sensitif: 81 }, synopsis: 'Dokumentari tentang perhimpunan jalanan dan sentimen kaum.' }),
     mk({ id: 'LPF-2026-0142', title: 'Jerat', genre: 'Aksi', min: 99, dist: DIST, status: 'Ditolak', assignee: OFFICER, d: 7, over: { ganas: 96, bahaya: 70 }, synopsis: 'Seorang pembunuh upahan memburu saksi terakhir sebuah pembunuhan beramai-ramai.' }),
     mk({ id: 'LPF-2026-0141', title: 'Gelora Selat', genre: 'Aksi', min: 108, dist: DIST, status: 'Diluluskan', assignee: OFFICER, d: 9, synopsis: 'Dua beradik nelayan terjebak dalam konflik dengan lanun moden di Selat Melaka.' }),
     mk({ id: 'LPF-2026-0139', title: 'Rindu Seberang', genre: 'Drama', min: 113, dist: T, status: 'Diluluskan', d: 10, synopsis: 'Kisah cinta merentas Selat Johor antara dua keluarga yang bermusuhan.' }),
-    mk({ id: 'LPF-2026-0138', title: 'The Last Ferry', genre: 'Drama', lang: 'Bahasa Inggeris', min: 106, platform: 'Penstriman', dist: 'Platform Penstriman B', status: 'Diluluskan', d: 12, over: { bahasa: 58 }, synopsis: 'Penumpang terakhir feri Pulau Pinang berkongsi rahsia sepanjang perjalanan malam.' }),
-    mk({ id: 'LPF-2026-0137', title: 'Misi Angkasa', type: 'Siri penstriman', genre: 'Keluarga / Animasi', min: 180, platform: 'Penstriman', dist: AN, status: 'Diluluskan', d: 15, over: { ganas: 22 }, synopsis: 'Kadet angkasa Malaysia pertama melatih robot comel untuk misi ke bulan.' }),
+    mk({ id: 'LPF-2026-0138', title: 'The Last Ferry', genre: 'Drama', lang: 'Bahasa Inggeris', min: 106, platform: 'Pawagam', dist: GL, status: 'Diluluskan', d: 12, over: { bahasa: 58 }, synopsis: 'Penumpang terakhir feri Pulau Pinang berkongsi rahsia sepanjang perjalanan malam.' }),
+    mk({ id: 'LPF-2026-0137', title: 'Misi Angkasa', type: 'Siri TV', genre: 'Keluarga / Animasi', min: 180, platform: 'Televisyen', dist: AN, status: 'Diluluskan', d: 15, over: { ganas: 22 }, synopsis: 'Kadet angkasa Malaysia pertama melatih robot comel untuk misi ke bulan.' }),
     mk({ id: 'LPF-2026-0136', title: 'Hari Raya di Kota', type: 'Siri TV', genre: 'Komedi', min: 220, platform: 'Televisyen', dist: SM, status: 'Diluluskan', d: 18, over: { bahasa: 12, seks: 4 }, synopsis: 'Keluarga besar berebut rumah untuk menyambut Hari Raya di kondominium kecil.' }),
     mk({ id: 'LPF-2026-0135', title: 'Ah Beng Pergi Hollywood', genre: 'Komedi', lang: 'Bahasa Kantonis', min: 99, dist: GL, status: 'Diluluskan', d: 19, over: { bahasa: 28 }, synopsis: 'Seorang pelakon tambahan dari Petaling Street mendapat peranan besar secara tidak sengaja.' }),
     mk({ id: 'LPF-2026-0134', title: 'Kadal Kanni', genre: 'Drama', lang: 'Bahasa Tamil', min: 128, dist: KP, status: 'Diluluskan', d: 22, over: { bahasa: 38 }, synopsis: 'Seorang gadis nelayan di Port Dickson bercita-cita menjadi juruterbang.' }),

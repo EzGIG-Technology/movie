@@ -1,108 +1,102 @@
 // ---------- interactive architecture ----------
 const ARCH_LAYERS = [
-  ['Pengguna', 'Siapa yang menggunakan'], ['Saluran & akses', 'Satu log masuk, ikut peranan'], ['Perkhidmatan teras', 'Aliran kerja LPF'],
-  ['Otak AI KDN', 'Pra-saringan 8 kategori'], ['Data & keselamatan', 'Disulitkan hujung ke hujung'], ['Infrastruktur berdaulat', 'Kekal di Malaysia'],
+  ['Pengguna', 'Siapa yang menggunakan'], ['Saluran & akses', 'CloudFront · WAF · Cognito'], ['Perkhidmatan teras', 'API Gateway · Amazon ECS'],
+  ['Otak AI KDN', 'Pra-saringan filem & iklan'], ['Data & keselamatan', 'Disulitkan hujung ke hujung'], ['AWS Region Malaysia', 'ap-southeast-5 · kekal di Malaysia'],
 ];
 const AX5 = [300, 520, 740, 960, 1180], AX4 = [340, 620, 900, 1160], AY = [70, 190, 310, 430, 550, 670], NW = 196, NH = 54;
 const ARCH_NODES = [
-  ['pengedar', 0, 0, 'upload', null, 'Pengedar & penerbit', 'Serah filem & bayar', 'Syarikat filem dan pengedar berdaftar. Log masuk dengan MyDigital ID, menyerahkan filem, membayar fi dan menerima sijil digital.'],
-  ['ott', 0, 1, 'screen', null, 'Platform OTT', 'Klasifikasi kendiri', 'Platform penstriman menghantar klasifikasi kendiri melalui API. TAPIS mengaudit setiap judul dengan AI dan pegawai.'],
-  ['pegawai', 0, 2, 'user', null, 'Pegawai LPF', 'Semak & putuskan', 'Pegawai Penapis menyemak penanda AI di Stesen Kerja dan membuat keputusan muktamad.'],
-  ['pengurusan', 0, 3, 'chart', null, 'Pengurusan LPF/KDN', 'Pantau & audit', 'Pengurusan memantau tunggakan, masa keputusan, ketepatan AI, kutipan fi dan konsistensi panel.'],
-  ['awam', 0, 4, 'globe', null, 'Orang awam', 'Semak klasifikasi', 'Ibu bapa dan orang awam mencari klasifikasi, nasihat pengguna dan mengesahkan sijil melalui QR.'],
-  ['portal', 1, 0, 'upload', null, 'Portal Pengedar', 'Web & mudah alih', 'Borang serahan, muat naik boleh disambung semula, bayaran dalam talian dan status masa nyata.'],
-  ['stesen', 1, 1, 'screen', null, 'Stesen Kerja', 'Pemain bertera air', 'Pemain video selamat dengan penanda AI, analisis adegan 8 kategori, semakan penanda dan borang keputusan.'],
-  ['papan', 1, 2, 'chart', null, 'Papan Pemuka', 'Masa nyata', 'KPI, carta, audit OTT, konsistensi panel dan jejak audit untuk pengurusan.'],
-  ['api', 1, 3, 'code', null, 'API & Semakan Awam', 'Pawagam, OTT, aplikasi', 'Carian awam dan API terbuka; juga menerima klasifikasi kendiri daripada platform OTT.'],
-  ['mydid', 1, 4, 'lock', 'logo-mydigitalid', 'MyDigital ID', 'Identiti nasional', 'Log masuk tunggal untuk pengedar, pegawai dan pengurusan. Tiada kata laluan disimpan dalam TAPIS.'],
-  ['bayar', 2, 0, 'money', null, 'Serahan & bayaran', 'FPX · JomPAY', 'Mengesahkan maklumat serahan, mengira fi (biasa/ekspres) dan menerima bayaran.'],
-  ['gilir', 2, 1, 'layers', null, 'Baris gilir & SLA', 'Ekspres didahulukan', 'Enjin aliran kerja: mencipta kes, memulakan pra-saringan AI dan mengagihkan filem kepada pegawai mengikut SLA.'],
-  ['sijil', 2, 2, 'cert', null, 'Sijil digital & QR', 'Boleh disahkan awam', 'Menjana sijil klasifikasi berkod QR dan nasihat pengguna sebaik keputusan dibuat.'],
-  ['audit', 2, 3, 'doc', null, 'Jejak audit', 'Setiap tindakan direkod', 'Merekod siapa melihat apa, bila, dan setiap keputusan atau pindaan, untuk audit dan rayuan.'],
-  ['notif', 2, 4, 'msg', null, 'Notifikasi', 'E-mel & SMS', 'Memaklumkan pengedar tentang status, keputusan dan sijil.'],
-  ['pecah', 3, 0, 'layers', null, 'Pecahan adegan', 'Syot & lokasi', 'Memecah filem kepada adegan dan syot, serta mengekstrak bingkai, audio dan sari kata.'],
-  ['gemini', 3, 1, 'brain', 'logo-gemini', 'Gemini', 'Analisis multimodal', 'Model multimodal yang membaca visual, audio dan teks setiap adegan serentak.'],
-  ['gemma', 3, 2, 'brain', 'logo-gemma', 'Gemma', 'Model setempat', 'Model terbuka yang dilatih dengan keputusan LPF dan berjalan sepenuhnya dalam infrastruktur Malaysia.'],
-  ['enjin', 3, 3, 'shield', null, 'Enjin peraturan LPF', 'Skor → klasifikasi', 'Menggabungkan skor 8 kategori setiap adegan dan menukarnya kepada cadangan klasifikasi mengikut garis panduan LPF.'],
-  ['vertex', 3, 4, 'brain', 'logo-vertexai', 'Vertex AI', 'Latihan & pemantauan', 'Menyimpan versi model, melatih semula daripada pindaan pegawai dan memantau ketepatan setiap kategori.'],
-  ['peti', 4, 0, 'lock', null, 'Peti simpanan filem', 'Storan disulitkan', 'Fail filem asal disimpan disulitkan; hanya salinan semakan bertera air dikeluarkan kepada pegawai.'],
-  ['kms', 4, 1, 'lock', 'logo-kms', 'Cloud KMS', 'Kunci dikawal kerajaan', 'Kunci penyulitan dipegang dan diputar di bawah kawalan kerajaan.'],
-  ['tera', 4, 2, 'shield', null, 'Tera air forensik', 'Setiap salinan semakan', 'Menanam identiti pegawai dan masa dalam setiap strim supaya kebocoran boleh dikesan.'],
-  ['arkib', 4, 3, 'data', null, 'Arkib keputusan', 'Rujukan konsistensi', 'Keputusan lampau yang didigitalkan, digunakan sebagai rujukan supaya filem serupa diklasifikasi sama.'],
-  ['db', 4, 4, 'data', null, 'Pangkalan data', 'Rekod klasifikasi rasmi', 'Rekod rasmi setiap judul, klasifikasi, nasihat pengguna dan nombor sijil.'],
-  ['gdc', 5, 0, 'data', 'logo-gdc', 'Google Distributed Cloud', 'Awan berdaulat', 'Platform awan yang berjalan dalam pusat data di Malaysia untuk aplikasi, data dan model AI.'],
-  ['dnex', 5, 1, 'data', 'logo-dnex', 'DNeX', 'Rakan infrastruktur', 'Rakan tempatan untuk rangkaian, operasi dan sokongan infrastruktur.'],
-  ['dc', 5, 2, 'data', null, 'Pusat data Malaysia', 'Utama & pemulihan bencana', 'Dua tapak di Malaysia untuk ketersediaan tinggi dan pemulihan bencana.'],
-  ['soc', 5, 3, 'shield', null, 'Pemantauan 24/7', 'SOC & ketersediaan', 'Pusat operasi keselamatan memantau ancaman, prestasi dan ketersediaan sepanjang masa.'],
+  ['pengedar', 0, 0, 'upload', null, 'Pemilik hak/pengedar', 'Mohon & bayar', 'Pemilik hak dan pengedar (biasanya entiti sama) memohon, menghantar bahan, membayar fi pertama dan baki, dan menerima Perakuan A & B.'],
+  ['ppf', 0, 1, 'layers', null, 'Urus setia PPF', 'Penyelaras · agih', 'Urus setia menerima DCP/fail; Penyelaras menjadual tayangan dan meluluskan cadangan agihan AI.'],
+  ['panel', 0, 2, 'user', null, 'Panel & Ketua Panel', 'Tonton & lapor', 'Tiga ahli panel menonton filem bersama; Ketua Panel menyemak penanda AI dan menulis laporan tapisan.'],
+  ['pengerusi', 0, 3, 'cert', null, 'Pengerusi & KDN', 'Lulus & pantau', 'Pengerusi meluluskan laporan dan semakan kedua; KDN memantau prestasi, kutipan dan audit.'],
+  ['awam', 0, 4, 'globe', null, 'Pawagam & penonton', 'Imbas QR', 'Pawagam memaparkan Perakuan B; penonton mengimbas QR untuk menyemak klasifikasi dan lesen pawagam.'],
+  ['portal', 1, 0, 'upload', null, 'Portal Pengedar', 'CloudFront + WAF', 'Borang ikut jenis media, bayaran pertama dan baki, status masa nyata serta Perakuan B.'],
+  ['stesen', 1, 1, 'screen', null, 'Stesen Panel', 'Strim bertera air', 'Pemain selamat dengan penanda AI, konsensus panel, minta pendapat dan laporan tapisan.'],
+  ['papan', 1, 2, 'chart', null, 'Kelulusan & KPI', 'Pengerusi · KPI', 'Peti kelulusan Pengerusi, papan pemuka pengurusan, sentimen awam dalaman dan pemantauan Perakuan B.'],
+  ['api', 1, 3, 'code', null, 'Semakan awam & QR', 'Amazon API Gateway', 'Carian awam, pengesahan Perakuan A & B melalui QR, dan API klasifikasi terbuka.'],
+  ['cognito', 1, 4, 'lock', 'logo-mydigitalid', 'Amazon Cognito', 'MyDigital ID', 'Log masuk tunggal ikut peranan melalui MyDigital ID (persekutuan identiti). Tiada kata laluan disimpan dalam TAPIS.'],
+  ['bayar', 2, 0, 'money', null, 'Permohonan & bayaran', 'FPX · DuitNow', 'Mengira bayaran pertama ikut kategori dan baki ikut durasi; menerima bayaran melalui gerbang pembayaran tempatan.'],
+  ['gilir', 2, 1, 'layers', null, 'Aliran kerja & SLA', 'Amazon ECS', 'Enjin aliran kerja: cipta kes, SLA ikut jenis media, cadangan agihan AI dan jeda SLA semasa semakan kedua.'],
+  ['sijil', 2, 2, 'cert', null, 'Perakuan A & B', 'QR unik setiap pawagam', 'Menjana Perakuan A selepas baki dibayar dan Perakuan B berkod QR unik bagi setiap pawagam yang dipilih.'],
+  ['audit', 2, 3, 'doc', null, 'Jejak audit', 'AWS CloudTrail', 'Merekod setiap akses, tontonan, perkongsian klip dan keputusan untuk audit dan rayuan.'],
+  ['notif', 2, 4, 'msg', null, 'Notifikasi', 'Amazon SES · SNS', 'Memaklumkan pemohon tentang status, bayaran baki dan Perakuan; memaklumkan ahli panel tentang klip dikongsi.'],
+  ['proksi', 3, 0, 'layers', null, 'MediaConvert', 'AWS Elemental · proksi', 'Menukar DCP/MXF kepada proksi bertera air dan memecah filem kepada adegan untuk analisis.'],
+  ['rekog', 3, 1, 'screen', null, 'Rekognition', 'Visual, teks & logo', 'Mengesan objek, senjata, kebogelan, teks pada skrin dan logo (termasuk logo halal) dalam bingkai dan poster.'],
+  ['sage', 3, 2, 'brain', null, 'SageMaker', 'Model LPF & ucapan', 'Model setempat dilatih dengan keputusan LPF; transkripsi ucapan BM, Inggeris, Cina dan Tamil.'],
+  ['bedrock', 3, 3, 'brain', null, 'Bedrock', '+ Knowledge Base', 'Model asas multimodal digabung Knowledge Base garis panduan LPF untuk menghuraikan penanda dan menyemak iklan.'],
+  ['enjin', 3, 4, 'shield', null, 'Enjin peraturan LPF', 'Skor → klasifikasi', 'Menukar skor 8 kategori kepada cadangan klasifikasi; agama, isu sensitif dan LGBT ditanda "perlu pertimbangan panel".'],
+  ['peti', 4, 0, 'lock', null, 'S3 Object Lock', 'Peti filem', 'Fail asal disimpan disulitkan dan tidak boleh diubah; hanya proksi bertera air dikeluarkan kepada panel.'],
+  ['kms', 4, 1, 'lock', null, 'AWS KMS', 'Kunci dikawal LPF', 'Kunci penyulitan dipegang dan diputar di bawah kawalan LPF/KDN.'],
+  ['tera', 4, 2, 'shield', null, 'Tera air forensik', 'Setiap tontonan', 'Menanam nama penonton, masa dan ID sesi dalam setiap strim dan klip dikongsi.'],
+  ['aurora', 4, 3, 'data', null, 'Amazon Aurora', 'Rekod rasmi', 'Rekod rasmi setiap permohonan, laporan, keputusan, bayaran dan Perakuan.'],
+  ['search', 4, 4, 'search', null, 'OpenSearch', 'Arkib & carian', 'Arkib keputusan lampau untuk konsistensi panel dan carian awam yang pantas.'],
+  ['region', 5, 0, 'data', null, 'AWS Region Malaysia', 'ap-southeast-5', 'Semua data, model dan aplikasi berjalan dalam AWS Region Asia Pasifik (Malaysia).'],
+  ['multiaz', 5, 1, 'layers', null, 'Multi-AZ', 'Ketersediaan & DR', 'Beberapa Availability Zone dalam Malaysia untuk ketersediaan tinggi dan pemulihan bencana.'],
+  ['cw', 5, 2, 'chart', null, 'Pemantauan 24/7', 'CloudWatch · GuardDuty', 'Pemantauan prestasi dan ancaman sepanjang masa, dengan amaran kepada pasukan operasi.'],
+  ['dx', 5, 3, 'code', null, 'Rangkaian kerajaan', 'Direct Connect · VPN', 'Sambungan peribadi ke rangkaian LPF/KDN untuk stesen panel dan bilik tayangan.'],
 ].map(([id, l, i, ic, logo, t, s, d]) => ({ id, l, i, ic, logo, t, s, d, x: (l === 5 ? AX4 : AX5)[i], y: AY[l] }));
 const AN = Object.fromEntries(ARCH_NODES.map(n => [n.id, n]));
 const ARCH_EDGES = [
-  ['pengedar', 'portal', 'Log masuk & serah'], ['ott', 'api', 'Klasifikasi kendiri'], ['pegawai', 'stesen', 'Semak filem'], ['pengurusan', 'papan', 'Pantau'], ['awam', 'api', 'Cari klasifikasi'],
-  ['portal', 'mydid', 'Sahkan identiti'], ['stesen', 'mydid', 'Sahkan identiti'], ['papan', 'mydid', 'Sahkan identiti'],
-  ['portal', 'bayar', 'Maklumat & bayaran'], ['portal', 'peti', 'Muat naik fail filem'], ['peti', 'kms', 'Kunci penyulitan'], ['bayar', 'gilir', 'Cipta kes'], ['bayar', 'audit', 'Direkod'],
-  ['gilir', 'pecah', 'Mula pra-saringan'], ['peti', 'pecah', 'Fail sumber'], ['pecah', 'gemini', 'Bingkai, audio, teks'], ['pecah', 'gemma', 'Analisis setempat'],
-  ['gemini', 'enjin', 'Skor 8 kategori'], ['gemma', 'enjin', 'Skor 8 kategori'], ['arkib', 'enjin', 'Rujukan konsistensi'], ['enjin', 'gilir', 'Cadangan & penanda'],
-  ['gilir', 'stesen', 'Baris gilir pegawai'], ['tera', 'stesen', 'Strim bertera air'], ['peti', 'tera', 'Salinan semakan'],
-  ['stesen', 'sijil', 'Keputusan pegawai'], ['stesen', 'audit', 'Direkod'], ['stesen', 'arkib', 'Keputusan disimpan'], ['stesen', 'vertex', 'Pindaan → maklum balas'], ['vertex', 'gemma', 'Model dikemas kini'],
-  ['sijil', 'db', 'Rekod klasifikasi'], ['sijil', 'notif', 'Maklumkan pengedar'], ['notif', 'portal', 'E-mel & SMS'], ['db', 'api', 'Data awam'], ['sijil', 'audit', 'Direkod'],
-  ['api', 'gilir', 'Kes audit OTT'], ['audit', 'papan', 'Log & laporan'], ['db', 'papan', 'Statistik'],
-  ['peti', 'gdc', 'Dihoskan'], ['db', 'gdc', 'Dihoskan'], ['gemma', 'gdc', 'Berjalan di'], ['gemini', 'gdc', 'Berjalan di'], ['kms', 'gdc', 'Kunci'],
-  ['gdc', 'dc', 'Pusat data'], ['dnex', 'dc', 'Rangkaian & operasi'], ['soc', 'dc', 'Pemantauan'],
+  ['pengedar', 'portal', 'Mohon & bayar'], ['ppf', 'gilir', 'Terima & agih'], ['panel', 'stesen', 'Tonton & lapor'], ['pengerusi', 'papan', 'Lulus & pantau'], ['awam', 'api', 'Imbas QR'],
+  ['portal', 'cognito', 'Sahkan identiti'], ['stesen', 'cognito', 'Sahkan identiti'], ['papan', 'cognito', 'Sahkan identiti'],
+  ['portal', 'bayar', 'Bayaran pertama & baki'], ['portal', 'peti', 'Fail / pautan bahan'], ['peti', 'kms', 'Kunci penyulitan'], ['bayar', 'gilir', 'Cipta kes'], ['bayar', 'audit', 'Direkod'],
+  ['gilir', 'proksi', 'Mula pra-saringan'], ['peti', 'proksi', 'Fail sumber'], ['proksi', 'rekog', 'Bingkai & imej'], ['proksi', 'sage', 'Audio & ucapan'], ['rekog', 'bedrock', 'Objek, teks, logo'],
+  ['sage', 'enjin', 'Skor model LPF'], ['bedrock', 'enjin', 'Huraian & garis panduan'], ['search', 'enjin', 'Rujukan konsistensi'], ['enjin', 'gilir', 'Cadangan & penanda'],
+  ['gilir', 'stesen', 'Agihan panel'], ['tera', 'stesen', 'Strim bertera air'], ['peti', 'tera', 'Proksi semakan'],
+  ['stesen', 'papan', 'Laporan tapisan'], ['stesen', 'audit', 'Direkod'], ['stesen', 'sage', 'Sah / tidak sah → latihan'], ['papan', 'sijil', 'Diluluskan Pengerusi'], ['papan', 'audit', 'Direkod'],
+  ['sijil', 'aurora', 'Rekod Perakuan'], ['sijil', 'notif', 'Maklumkan pemohon'], ['notif', 'portal', 'E-mel & SMS'], ['aurora', 'api', 'Data awam'], ['aurora', 'search', 'Indeks arkib'], ['aurora', 'papan', 'Statistik'], ['audit', 'papan', 'Log & laporan'],
+  ['peti', 'region', 'Dihoskan'], ['aurora', 'region', 'Dihoskan'], ['sage', 'region', 'Berjalan di'], ['bedrock', 'region', 'Berjalan di'], ['kms', 'region', 'Kunci'],
+  ['region', 'multiaz', 'Multi-AZ'], ['cw', 'region', 'Pemantauan'], ['dx', 'region', 'Sambungan peribadi'],
 ].map(([a, b, lb], k) => ({ k, a, b, lb }));
 function edgeIdx(a, b) { return ARCH_EDGES.findIndex(e => e.a === a && e.b === b); }
 const ARCH_FLOWS = {
-  serah: { t: 'Serahan filem', ic: 'upload', steps: [
-    ['pengedar', 'portal', 'Studio Cahaya Timur log masuk ke Portal Pengedar dan mengisi maklumat «Gelora Selat».'],
-    ['portal', 'mydid', 'Identiti syarikat disahkan melalui MyDigital ID; tiada kata laluan disimpan.'],
-    ['portal', 'peti', 'Fail DCP 48 GB dimuat naik terus ke peti simpanan; checksum SHA-256 disahkan.'],
-    ['peti', 'kms', 'Fail disulitkan dengan kunci yang dipegang kerajaan dalam Cloud KMS.'],
-    ['portal', 'bayar', 'Fi dikira (108 min, ekspres) dan dibayar melalui FPX.'],
-    ['bayar', 'gilir', 'Kes LPF-2026-0153 dicipta dalam baris gilir dengan SLA 48 jam.'],
-    ['bayar', 'audit', 'Serahan dan bayaran direkod dalam jejak audit.']] },
+  serah: { t: 'Permohonan & bahan', ic: 'upload', steps: [
+    ['pengedar', 'portal', 'Studio Cahaya Timur log masuk dan memohon «Senja di Pelabuhan» sebagai Filem pawagam.'],
+    ['portal', 'cognito', 'Identiti disahkan melalui Amazon Cognito dengan MyDigital ID.'],
+    ['portal', 'bayar', 'Bayaran pertama ikut kategori (contoh RM500) dibayar melalui FPX.'],
+    ['portal', 'peti', 'DCP diterima PPF dan disalin ke Amazon S3 Object Lock; checksum disahkan.'],
+    ['peti', 'kms', 'Fail disulitkan dengan kunci AWS KMS di bawah kawalan LPF.'],
+    ['bayar', 'gilir', 'Kes dicipta dengan SLA Filem pawagam.'],
+    ['ppf', 'gilir', 'Urus setia PPF mengesahkan bahan fizikal diterima.'],
+    ['bayar', 'audit', 'Permohonan dan bayaran direkod dalam AWS CloudTrail.']] },
   ai: { t: 'Pra-saringan Otak AI', ic: 'brain', steps: [
-    ['gilir', 'pecah', 'Baris gilir memulakan pra-saringan sebaik bayaran disahkan.'],
-    ['peti', 'pecah', 'Fail sumber dibaca dalam persekitaran selamat; filem dipecah kepada adegan dan syot.'],
-    ['pecah', 'gemini', 'Bingkai, audio dan sari kata setiap adegan dianalisis secara multimodal.'],
-    ['pecah', 'gemma', 'Model setempat yang dilatih dengan keputusan LPF menilai adegan yang sama.'],
-    ['gemini', 'enjin', 'Skor 0–100 bagi 8 kategori dihantar ke enjin peraturan.'],
-    ['gemma', 'enjin', 'Skor model setempat digabungkan untuk keyakinan yang lebih tinggi.'],
-    ['arkib', 'enjin', 'Keputusan lampau bagi filem serupa dirujuk untuk konsistensi.'],
-    ['enjin', 'gilir', 'Cadangan klasifikasi, penanda adegan dan nasihat pengguna dihantar ke baris gilir.']] },
-  putus: { t: 'Keputusan pegawai', ic: 'user', steps: [
-    ['pegawai', 'stesen', 'Pn. Aisyah membuka Stesen Kerja.'],
-    ['stesen', 'mydid', 'Identiti pegawai disahkan; tera air memakai nama beliau.'],
-    ['gilir', 'stesen', 'Filem ekspres muncul di atas baris gilir bersama cadangan AI.'],
-    ['tera', 'stesen', 'Video distrim sebagai salinan bertera air forensik; fail asal tidak keluar dari peti.'],
-    ['stesen', 'sijil', 'Pegawai mengesahkan atau meminda klasifikasi; sijil dijana serta-merta.'],
-    ['stesen', 'audit', 'Keputusan, alasan pindaan dan semakan penanda direkod.'],
-    ['stesen', 'arkib', 'Keputusan disimpan sebagai rujukan untuk filem akan datang.'],
-    ['stesen', 'vertex', 'Pindaan pegawai menjadi data latihan.'],
-    ['vertex', 'gemma', 'Model setempat dilatih semula dan dikemas kini selepas pengesahan.']] },
-  awam: { t: 'Sijil & semakan awam', ic: 'cert', steps: [
-    ['sijil', 'db', 'Klasifikasi dan nombor sijil masuk ke pangkalan data rasmi.'],
-    ['sijil', 'notif', 'Pengedar dimaklumkan bahawa keputusan sudah dibuat.'],
-    ['notif', 'portal', 'Sijil digital boleh dimuat turun dari portal.'],
-    ['db', 'api', 'Rekod diterbitkan untuk carian awam dan API.'],
-    ['awam', 'api', 'Ibu bapa mencari filem dan mengimbas QR untuk mengesahkan sijil.']] },
-  ott: { t: 'Audit OTT', ic: 'shield', steps: [
-    ['ott', 'api', 'Platform penstriman menghantar klasifikasi kendiri «Kod Merah: Musim 2» (13).'],
-    ['api', 'gilir', 'TAPIS mencipta kes audit secara automatik.'],
-    ['gilir', 'pecah', 'Episod dipecah kepada adegan untuk pra-saringan.'],
-    ['enjin', 'gilir', 'AI mencadangkan 16, berbeza daripada klasifikasi kendiri.'],
-    ['gilir', 'stesen', 'Kes dengan percanggahan diberi keutamaan kepada pegawai.'],
-    ['stesen', 'sijil', 'Pegawai memutuskan; klasifikasi rasmi menggantikan klasifikasi kendiri.']] },
-  urus: { t: 'Pemantauan pengurusan', ic: 'chart', steps: [
-    ['pengurusan', 'papan', 'Pengarah membuka Papan Pemuka.'],
-    ['papan', 'mydid', 'Akses disahkan mengikut peranan.'],
-    ['audit', 'papan', 'Log tindakan dan keputusan dipaparkan untuk audit.'],
-    ['db', 'papan', 'Statistik serahan, klasifikasi, kutipan fi dan ketepatan AI dikemas kini masa nyata.']] },
-  infra: { t: 'Hos berdaulat', ic: 'data', steps: [
-    ['peti', 'gdc', 'Peti simpanan filem dihoskan dalam Google Distributed Cloud di Malaysia.'],
-    ['gemini', 'gdc', 'Model AI berjalan dalam awan berdaulat yang sama; kandungan tidak keluar negara.'],
-    ['kms', 'gdc', 'Kunci penyulitan kekal di bawah kawalan kerajaan.'],
-    ['gdc', 'dc', 'Awan berjalan di dua pusat data Malaysia untuk pemulihan bencana.'],
-    ['dnex', 'dc', 'Rakan tempatan mengendalikan rangkaian dan operasi.'],
-    ['soc', 'dc', 'SOC memantau keselamatan dan ketersediaan 24/7.']] },
+    ['gilir', 'proksi', 'Aliran kerja memulakan pra-saringan.'],
+    ['peti', 'proksi', 'MediaConvert menghasilkan proksi dan memecah filem kepada adegan.'],
+    ['proksi', 'rekog', 'Rekognition mengesan objek, senjata, teks dan logo dalam bingkai.'],
+    ['proksi', 'sage', 'SageMaker mentranskripsi ucapan BM, Inggeris, Cina dan Tamil serta menilai adegan.'],
+    ['rekog', 'bedrock', 'Bedrock menghuraikan penanda dengan rujukan Knowledge Base garis panduan LPF.'],
+    ['sage', 'enjin', 'Skor 8 kategori dihantar ke enjin peraturan.'],
+    ['bedrock', 'enjin', 'Huraian dan rujukan garis panduan dilampirkan pada setiap penanda.'],
+    ['search', 'enjin', 'Keputusan lampau bagi filem serupa dirujuk untuk konsistensi.'],
+    ['enjin', 'gilir', 'Cadangan dan penanda dihantar; agama, isu sensitif dan LGBT ditanda untuk pertimbangan panel.']] },
+  putus: { t: 'Panel → Pengerusi', ic: 'user', steps: [
+    ['ppf', 'gilir', 'Penyelaras meluluskan cadangan agihan AI dan menjadual tayangan.'],
+    ['gilir', 'stesen', 'Filem muncul di Stesen Ketua Panel bersama penanda AI.'],
+    ['panel', 'stesen', 'Tiga ahli menonton bersama; klip boleh dikongsi untuk pendapat.'],
+    ['tera', 'stesen', 'Setiap strim dan klip bertera air nama penonton.'],
+    ['stesen', 'sage', 'Penanda yang tidak disahkan bersama sebab menjadi data latihan semula.'],
+    ['stesen', 'papan', 'Ketua Panel menghantar laporan tapisan kepada Pengerusi.'],
+    ['pengerusi', 'papan', 'Pengerusi meluluskan laporan, atau semakan kedua bersama agensi.'],
+    ['papan', 'audit', 'Kelulusan direkod.']] },
+  awam: { t: 'Baki, Perakuan A & B', ic: 'cert', steps: [
+    ['papan', 'sijil', 'Selepas kelulusan, pemohon diminta membayar baki.'],
+    ['sijil', 'notif', 'Pemohon dimaklumkan dan membayar baki melalui portal.'],
+    ['notif', 'portal', 'Keputusan dan Perakuan A dikeluarkan selepas baki diterima.'],
+    ['sijil', 'aurora', 'Perakuan B: QR unik dijana bagi setiap pawagam dipilih.'],
+    ['aurora', 'api', 'Rekod diterbitkan untuk semakan awam.'],
+    ['awam', 'api', 'Penonton mengimbas QR di pawagam untuk mengesahkan klasifikasi dan lesen.']] },
+  urus: { t: 'Pemantauan KDN', ic: 'chart', steps: [
+    ['pengerusi', 'papan', 'Pengurusan membuka papan pemuka.'],
+    ['papan', 'cognito', 'Akses disahkan ikut peranan.'],
+    ['audit', 'papan', 'Log tindakan dan akses dipaparkan.'],
+    ['aurora', 'papan', 'Statistik permohonan, kutipan, Perakuan B dan ketepatan AI dikemas kini.']] },
+  infra: { t: 'AWS Malaysia', ic: 'data', steps: [
+    ['peti', 'region', 'Peti filem di Amazon S3 dalam AWS Region Malaysia (ap-southeast-5).'],
+    ['bedrock', 'region', 'Model AI berjalan dalam Region yang sama; kandungan tidak keluar negara.'],
+    ['kms', 'region', 'Kunci kekal di bawah kawalan LPF/KDN.'],
+    ['region', 'multiaz', 'Beberapa Availability Zone untuk ketersediaan tinggi dan pemulihan bencana.'],
+    ['dx', 'region', 'Bilik tayangan LPF disambung melalui rangkaian peribadi.'],
+    ['cw', 'region', 'CloudWatch dan GuardDuty memantau 24/7.']] },
 };
 function edgePath(e) {
   const A = AN[e.a], B = AN[e.b];
@@ -128,7 +122,7 @@ function archSVG() {
     return `<g class="an ${n.l === 3 ? 'ai' : ''} ${on ? 'on' : ''} ${sel ? 'sel' : ''} ${st.any && !on ? 'dim' : ''}" data-act="archnode" data-id="${n.id}" role="button" tabindex="0" aria-label="${n.t}: ${n.s}">
       <rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="14"></rect>
       <rect class="aic" x="${n.x - NW / 2 + 10}" y="${n.y - 15}" width="30" height="30" rx="9"></rect>
-      ${u ? `<image href="${u}" x="${n.x - NW / 2 + 13}" y="${n.y - 12}" width="24" height="24" preserveAspectRatio="xMidYMid meet"></image>` : `<g transform="translate(${n.x - NW / 2 + 16},${n.y - 9})" style="color:#CFE3FF">${I[n.ic]}</g>`}
+      ${u ? `<image href="${u}" x="${n.x - NW / 2 + 13}" y="${n.y - 12}" width="24" height="24" preserveAspectRatio="xMidYMid meet"></image>` : `<g transform="translate(${n.x - NW / 2 + 16},${n.y - 9})" style="color:#E9DDFD">${I[n.ic]}</g>`}
       <text x="${n.x - NW / 2 + 50}" y="${n.y - 2}" class="t1">${n.t}</text><text x="${n.x - NW / 2 + 50}" y="${n.y + 14}" class="t2">${n.s}</text></g>`; }).join('');
   return `<svg viewBox="0 0 1280 720" role="img" aria-label="Rajah seni bina interaktif TAPIS">${layers}${edgesSvg}${nodesSvg}${labels}</svg>`;
 }
@@ -153,7 +147,7 @@ function archPanel() {
     <p class="anarr">Klik mana-mana komponen untuk melihat apa yang ia terima dan hantar. Atau pilih senario di atas untuk melihat data bergerak melalui sistem, langkah demi langkah.</p>
     <div class="alegend"><span><i class="lg-on"></i>Sambungan aktif</span><span><i class="lg-cur"></i>Langkah semasa</span><span><i class="lg-ai"></i>Komponen AI</span></div>
     <div class="alist"><span>${ARCH_NODES.length} komponen · ${ARCH_EDGES.length} sambungan · ${Object.keys(ARCH_FLOWS).length} senario</span></div>
-    <button class="btn btn-w btn-sm" data-act="archflow" data-k="serah">${I.play}Mulakan dengan serahan filem</button>`;
+    <button class="btn btn-w btn-sm" data-act="archflow" data-k="serah">${I.play}Mulakan dengan permohonan</button>`;
 }
 function archInner() {
   return `<div class="aflows">${Object.entries(ARCH_FLOWS).map(([k, F]) => `<button class="afbtn" data-act="archflow" data-k="${k}" aria-pressed="${ui.archFlow === k}">${I[F.ic]}${F.t}</button>`).join('')}<button class="afbtn" data-act="archclear" aria-pressed="${!ui.archFlow && !ui.archSel}">${I.layers}Semua sambungan</button></div>
@@ -173,9 +167,9 @@ function playArch() {
 function secArch() {
   const db = img('data-centre');
   return `<section class="archsec" style="margin-top:28px" id="senibina"><div class="ab">${db ? `<img src="${db}" alt="">` : ''}</div><div class="arch-in">
-    <span class="eyebrow" style="color:#8EC5FF">Seni bina sistem · interaktif</span><h2>Bagaimana keseluruhan sistem bersambung</h2>
-    <p>Enam lapisan, ${ARCH_NODES.length} komponen. Pilih senario untuk melihat aliran data dari serahan hingga sijil, atau klik komponen untuk melihat sambungannya.</p>
+    <span class="eyebrow" style="color:#D8B4FE">Seni bina sistem · interaktif</span><h2>Bagaimana keseluruhan sistem bersambung</h2>
+    <p>Enam lapisan di atas AWS Region Malaysia, ${ARCH_NODES.length} komponen. Pilih senario untuk melihat aliran data dari permohonan hingga Perakuan, atau klik komponen untuk melihat sambungannya.</p>
     <div data-archbox>${archInner()}</div>
-    <p class="arch-note">Seni bina cadangan untuk perbincangan. Logo milik pemilik masing-masing; tiada pengesahan atau perkongsian rasmi dinyatakan.</p>
+    <p class="arch-note">Seni bina cadangan untuk perbincangan. Seni bina keselamatan dimuktamadkan bersama pasukan IT LPF. Modul AI fasa 1 boleh berintegrasi melalui API dengan sistem LPF sedia ada secara berperingkat. Nama perkhidmatan milik Amazon Web Services.</p>
   </div></section>`;
 }

@@ -29,8 +29,9 @@ function stillThumb(f) {
   return `<div class="ph-img thumb">${u ? `<img src="${u}" alt="" loading="lazy">` : `<div class="pfb" style="${posterFb(f.title)}"></div>`}</div>`;
 }
 
-const TAPIS_MARK = (s = 30) => `<span class="tmark" style="width:${s}px;height:${s}px"><svg width="${Math.round(s*.62)}" height="${Math.round(s*.62)}" viewBox="0 0 108 108" aria-hidden="true"><path d="M19.44 88.56Q19.44 96.48 28.8 91.44L79.92 61.2Q90 54 79.92 46.8L28.8 16.56Q19.44 11.52 19.44 20.88z" fill="#fff"></path></svg></span>`;
-const BRAND = (s = 30, sub = 'Ruang Kerja Semakan &amp; Klasifikasi Filem') => `${TAPIS_MARK(s)}<span><b class="tword">TAPIS</b><small>${sub}</small></span>`;
+const TAPIS_MARK = (s = 30) => `<span class="tmark" style="width:${s}px;height:${s}px"><img src="img/${s < 22 ? 'tapis-micro' : 'tapis-icon'}.svg" alt=""></span>`;
+const TAPIS_LOCKUP = (h = 28, white = false) => `<img class="tlock" src="img/tapis-lockup${white ? '-white' : ''}.svg" alt="TAPIS" style="height:${h}px">`;
+const BRAND = (s = 30, sub = 'Semakan filem berbantu AI') => `<span class="tbrand">${TAPIS_LOCKUP(Math.round(s * .8))}<small>${sub}</small></span>`;
 
 // ---------- icons ----------
 const sv = (p, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -80,7 +81,7 @@ function qr(seedStr, px = 120) {
     let on = finder(x, y); if (on === null) on = finder(x - (n - 7), y); if (on === null) on = finder(x, y - (n - 7));
     const inF = (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
     if (on === null) on = inF ? false : r() > 0.52;
-    if (on) out += `<rect x="${(x * cell).toFixed(2)}" y="${(y * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#0f1720"></rect>`;
+    if (on) out += `<rect x="${(x * cell).toFixed(2)}" y="${(y * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#110F20"></rect>`;
   }
   return `<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" role="img" aria-label="Kod QR pengesahan (contoh)"><rect width="${px}" height="${px}" fill="#ffffff"></rect>${out}</svg>`;
 }
@@ -89,30 +90,34 @@ function today() { const d = new Date(); return `${HARI[d.getDay()]}, ${d.getDat
 
 
 // ---------- shell ----------
-const NAV = [['utama', 'Utama', 'home'], ['pengedar', 'Portal Pengedar', 'upload'], ['pegawai', 'Stesen Kerja Pegawai', 'screen'], ['pengurusan', 'Papan Pemuka', 'chart'], ['awam', 'Semakan Awam', 'globe']];
+const NAV = [['utama', 'Utama', 'home'], ['pengedar', 'Portal Pengedar', 'upload'], ['pegawai', 'Stesen Ketua Panel', 'screen'], ['iklan', 'Iklan & Publisiti', 'ai'], ['ahli', 'Ruang Ahli Panel', 'msg'], ['penyelaras', 'Penyelaras', 'layers'], ['pengerusi', 'Pengerusi', 'cert'], ['pengurusan', 'Papan Pemuka', 'chart'], ['pawagam', 'Portal Pawagam', 'screen'], ['awam', 'Semakan Awam', 'globe']];
 const ROLES = {
-  pengedar: { name: 'Portal Pengedar', eyebrow: 'Penerbit, pengedar & platform OTT', user: 'Studio Cahaya Timur Sdn Bhd', sub: 'Pengedar berdaftar', av: 'SC', icon: 'upload', home: 'pengedar', mods: ['utama', 'pengedar', 'awam'], photo: 'cinema-seats', crest: 'tapis', uid: 'SCT-PGD-0192', how: 'Serah filem, bayar fi, jejak status dan muat turun sijil digital.' },
-  pegawai: { name: 'Stesen Kerja Pegawai', eyebrow: 'Lembaga Penapisan Filem', user: OFFICER, sub: 'Pegawai Penapis, LPF', av: 'AR', icon: 'screen', home: 'pegawai', mods: ['utama', 'pegawai', 'awam'], photo: 'cinema-projector', crest: 'lpf', uid: 'LPF-PP-0417', how: 'Semak filem berbantu AI dan buat keputusan klasifikasi.' },
-  pengurusan: { name: 'Papan Pemuka Pengurusan', eyebrow: 'LPF & Kementerian Dalam Negeri', user: 'En. Hafiz Kamal', sub: 'Pengarah Bahagian', av: 'HK', icon: 'chart', home: 'pengurusan', mods: ['utama', 'pengurusan', 'pegawai', 'pengedar', 'awam'], photo: 'data-centre', crest: 'lpf', uid: 'LPF-PG-0021', how: 'Pantau prestasi, ketepatan AI, kutipan fi dan audit OTT.' },
-  awam: { name: 'Semakan Klasifikasi Awam', eyebrow: 'Orang awam · tanpa log masuk', user: 'Pelawat', sub: 'Orang awam', av: 'OA', icon: 'globe', home: 'awam', mods: ['utama', 'awam'], photo: 'kl-dusk', crest: 'globe', uid: '', how: 'Semak klasifikasi dan nasihat pengguna sebelum menonton.' },
+  pengedar: { name: 'Portal Pengedar', eyebrow: 'Pemilik hak & pengedar (biasanya entiti sama)', user: 'Studio Cahaya Timur Sdn Bhd', sub: 'Pengedar berdaftar', av: 'SC', icon: 'upload', home: 'pengedar', mods: ['utama', 'pengedar', 'awam'], photo: 'cinema-seats', crest: 'tapis', uid: 'SCT-PGD-0192', how: 'Mohon ikut jenis bahan, bayar pertama & baki, jejak status, Perakuan A & B.' },
+  pegawai: { name: 'Stesen Ketua Panel', eyebrow: 'Lembaga Penapisan Filem · Panel A', user: OFFICER, sub: 'Ketua Panel, LPF', av: 'AR', icon: 'screen', home: 'pegawai', mods: ['utama', 'pegawai', 'iklan', 'awam'], photo: 'cinema-projector', crest: 'lpf', uid: 'LPF-KP-0417', how: 'Tonton bersama panel, sahkan penanda AI, semak iklan, hantar laporan kepada Pengerusi.' },
+  ahli: { name: 'Ruang Ahli Panel', eyebrow: 'Jemputan sahaja · baca & beri pandangan', user: 'En. Kamarul Ariffin', sub: 'Ahli Panel Penapisan', av: 'KA', icon: 'msg', home: 'ahli', mods: ['utama', 'ahli', 'awam'], photo: 'cinema-seats', crest: 'lpf', uid: 'LPF-AP-1093', how: 'Lihat klip yang dikongsi Ketua Panel dan hantar pandangan anda.', note: 'Akses jemputan sahaja: anda hanya melihat klip dan sesi yang dikongsi oleh Ketua Panel.' },
+  penyelaras: { name: 'Ruang Penyelaras', eyebrow: 'Urus setia PPF · ikut jenis media', user: 'Cik Farah Nadia', sub: 'Penyelaras Filem Pawagam', av: 'FN', icon: 'layers', home: 'penyelaras', mods: ['utama', 'penyelaras', 'awam'], photo: 'cinema-projector', crest: 'lpf', uid: 'LPF-PY-0230', how: 'Cadangan agihan AI mingguan, jadual tayangan dan pemilihan panel.' },
+  pengerusi: { name: 'Peti Kelulusan Pengerusi', eyebrow: 'Kelulusan muktamad', user: 'Dato’ Dr. Rahim Kassim', sub: 'Pengerusi LPF', av: 'RK', icon: 'cert', home: 'pengerusi', mods: ['utama', 'pengerusi', 'pengurusan', 'awam'], photo: 'data-centre', crest: 'lpf', uid: 'LPF-PGR-0001', how: 'Luluskan laporan tapisan dan semakan kedua bersama agensi.' },
+  pengurusan: { name: 'Papan Pemuka Pengurusan', eyebrow: 'LPF & Kementerian Dalam Negeri', user: 'En. Hafiz Kamal', sub: 'Pengarah Bahagian', av: 'HK', icon: 'chart', home: 'pengurusan', mods: ['utama', 'pengurusan', 'penyelaras', 'pengerusi', 'pegawai', 'pengedar', 'pawagam', 'awam'], photo: 'data-centre', crest: 'lpf', uid: 'LPF-PG-0021', how: 'Pantau prestasi, ketepatan AI, kutipan, Perakuan B dan sentimen awam.' },
+  pawagam: { name: 'Portal Pawagam', eyebrow: 'Peringkat kedua · konsep untuk perbincangan', user: 'Pawagam Cahaya · Kuala Lumpur 1', sub: 'Pengurus pawagam', av: 'PC', icon: 'screen', home: 'pawagam', mods: ['utama', 'pawagam', 'awam'], photo: 'cinema-seats', crest: 'tapis', uid: 'PCY-KL1-0007', how: 'Sahkan Perakuan B sebelum tayangan, lapor sesi, lihat lesen setiap filem.', note: 'Konsep untuk perbincangan: akses pawagam (peringkat kedua) belum dimuktamadkan oleh LPF.' },
+  awam: { name: 'Semakan Klasifikasi Awam', eyebrow: 'Orang awam · tanpa log masuk', user: 'Pelawat', sub: 'Orang awam', av: 'OA', icon: 'globe', home: 'awam', mods: ['utama', 'awam'], photo: 'kl-dusk', crest: 'globe', uid: '', how: 'Semak klasifikasi, deskriptor dan imbas QR Perakuan B di pawagam.' },
 };
 function role() { return ROLES[S.role] || null; }
 function clockNow() { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); }
-function logoPill() { return `<a class="logo-pill" href="#utama">${TAPIS_MARK(36)}<span><b>TAPIS</b><small>Ruang Kerja Semakan &amp; Klasifikasi Filem</small></span><span class="lsep"></span><img src="${LOGO_DARK}" alt="Logo Lembaga Penapisan Filem"></a>`; }
+function logoPill() { return `<a class="logo-pill" href="#utama"><span class="tbrand">${TAPIS_LOCKUP(24)}<small>Semakan filem berbantu AI</small></span><span class="lsep"></span><img src="${LOGO_DARK}" alt="Logo Lembaga Penapisan Filem"></a>`; }
 function crestHTML(R) { return R.crest === 'lpf' ? `<img src="${LOGO_DARK}" alt="">` : R.crest === 'tapis' ? TAPIS_MARK(24) : I.globe; }
 function g(n) { return ui.guide && ui.route === 'pegawai' ? `<span class="gnum" title="Langkah ${n} dalam panduan">${n}</span>` : ''; }
 
-function HEAD() {
+function HEAD0() {
   const q = queue(); const R = role();
   switch (ui.route) {
-    case 'utama': return { photo: img('hero-studio', 'cinema-projector'), kick: 'Cadangan penyelesaian bersepadu untuk LPF', title: 'Klasifikasi filem yang <em>lebih pantas</em>, konsisten dan telus.', desc: 'Satu platform nasional: portal pengedar, peti simpanan selamat, Otak AI KDN untuk pra-saringan 8 kategori, stesen kerja pegawai, papan pemuka dan rekod awam.', actions: `<a class="btn btn-w" href="#${R.home}">Buka ${R.name} ${I.arrow}</a><a class="btn btn-gl" href="#otak">Lihat Otak AI KDN</a>`, stats: [[q.length, 'filem dalam baris gilir'], ['8', 'kategori pra-saringan AI'], ['3.1 hari', 'purata keputusan*'], ['88%', 'AI selari pegawai*']] };
+    case 'utama': return { photo: img('hero-studio', 'cinema-projector'), kick: 'Cadangan penyelesaian bersepadu untuk LPF', title: 'Klasifikasi filem yang <em>lebih pantas</em>, konsisten dan telus.', desc: 'Satu platform nasional di atas AWS Region Malaysia: portal pengedar, Otak AI KDN untuk pra-saringan filem dan iklan, stesen panel, kelulusan Pengerusi, Perakuan A & B dan rekod awam.', actions: `<a class="btn btn-w" href="#${R.home}">Buka ${R.name} ${I.arrow}</a><button class="btn btn-gl" data-act="gocara" data-v="otak">Lihat Otak AI KDN</button>`, stats: [[q.length, 'filem dalam baris gilir'], ['8', 'kategori pra-saringan AI'], ['3.1 hari', 'purata keputusan*'], ['88%', 'AI selari pegawai*']] };
     case 'pengedar': { const mine = S.films.filter(f => f.dist === DIST); const need = mine.filter(f => ['Draf', 'Menunggu Bayaran', 'Pindaan Diminta'].includes(f.status) || (f.status === 'Ditolak' && !f.appeal)).length; return { photo: img('cinema-seats', 'cinema-projector'), kick: `Portal Pengedar · ${DIST} · SSM 201901023456 (contoh)`, title: DTAB_T[ui.dtab] || 'Portal Pengedar', desc: 'Serah, bayar dan jejak status dalam talian. Balas permintaan pindaan, failkan rayuan dan muat turun sijil digital.', actions: dtabsHTML(), stats: [[mine.filter(f => isActive(f)).length, 'serahan aktif'], [need, 'perlu tindakan anda']] }; }
-    case 'pegawai': { const mt = myTasks(); return { photo: img('cinema-projector'), kick: `Stesen Kerja Pegawai · ${OFFICER} · Bahagian Penapisan`, title: { tugasan: 'Papan kerja saya', gilir: 'Baris gilir kes', semak: 'Semakan filem berbantu AI', arkib: 'Arkib keputusan' }[ui.otab], desc: { tugasan: 'Tugasan, tarikh akhir SLA, sesi panel dan rayuan dalam satu paparan.', gilir: 'Semua kes aktif dari serahan hingga rayuan. Ambil kes belum ditugaskan atau buka tugasan anda.', semak: 'AI menanda setiap adegan mengikut 8 kategori dan mencadangkan klasifikasi. Pegawai menyemak bukti dan membuat keputusan muktamad.', arkib: 'Semua keputusan: lulus, lulus dengan potongan dan tidak diluluskan, dengan sijil dan jejak kes.' }[ui.otab], actions: `${otabsHTML()}${ui.otab === 'semak' ? `<button class="btn btn-gl btn-sm" data-act="guide">${I.help}${ui.guide ? 'Sembunyikan panduan' : 'Panduan'}</button>` : ''}`, stats: [[mt.length, 'tugasan saya'], [mt.filter(f => f.status === 'Menunggu Semakan' && daysLeft(f) < 0).length, 'lewat SLA']] }; }
-    case 'pengurusan': return { photo: img('data-centre'), kick: `Papan Pemuka Pengurusan · ${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()}`, title: 'Prestasi penapisan &amp; klasifikasi', desc: 'Dikemas kini serta-merta daripada portal dan stesen kerja. Angka asas adalah rekaan untuk demo.', stats: [[q.length + 33, 'dalam baris gilir'], ['3.1 hari', 'purata keputusan']] };
-    case 'awam': return { photo: img('kl-dusk', 'cinema-projector'), kick: 'Semakan klasifikasi awam', title: 'Semak klasifikasi sebelum menonton.', desc: 'Klasifikasi dan nasihat pengguna bagi filem di pawagam, televisyen dan platform penstriman, terus daripada rekod LPF.',
+    case 'pegawai': { const mt = myTasks(); return { photo: img('cinema-projector'), kick: `Stesen Ketua Panel · ${OFFICER} · Panel A`, title: { tugasan: 'Papan kerja saya', gilir: 'Baris gilir kes', semak: 'Semakan filem berbantu AI', arkib: 'Arkib keputusan' }[ui.otab], desc: { tugasan: 'Tugasan, tarikh akhir SLA, sesi panel dan rayuan dalam satu paparan.', gilir: 'Semua kes aktif dari serahan hingga rayuan. Kes diagihkan oleh Penyelaras; buka tugasan anda.', semak: 'AI menanda setiap adegan mengikut 8 kategori dan mencadangkan klasifikasi. Panel menyemak bukti; Ketua Panel menghantar laporan kepada Pengerusi.', arkib: 'Semua keputusan: lulus, lulus dengan potongan dan tidak diluluskan, dengan sijil dan jejak kes.' }[ui.otab], actions: `${otabsHTML()}${ui.otab === 'semak' ? `<button class="btn btn-gl btn-sm" data-act="guide">${I.help}${ui.guide ? 'Sembunyikan panduan' : 'Panduan'}</button>` : ''}`, stats: [[mt.length, 'tugasan saya'], [mt.filter(f => f.status === 'Menunggu Semakan' && daysLeft(f) < 0).length, 'lewat SLA']] }; }
+    case 'pengurusan': return { photo: img('data-centre'), kick: `Papan Pemuka Pengurusan · ${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()}`, title: 'Prestasi penapisan &amp; klasifikasi', desc: 'Dikemas kini serta-merta daripada portal dan stesen kerja. Angka asas adalah rekaan untuk demo; rujukan isi padu: kira-kira 9,600 filem ditapis pada 2025 (angka LPF).', stats: [[q.length + 33, 'dalam baris gilir'], ['3.1 hari', 'purata keputusan']] };
+    case 'awam': return { photo: img('kl-dusk', 'cinema-projector'), kick: 'Semakan klasifikasi awam', title: 'Semak klasifikasi sebelum menonton.', desc: 'Klasifikasi dan deskriptor pengguna bagi filem di pawagam dan televisyen, terus daripada rekod LPF.',
       extra: `<label class="psearch">${I.search}<span class="sr">Cari tajuk filem</span><input id="pubq" data-pub="q" placeholder="Cari tajuk filem atau siri…" value="${esc(ui.pub.q)}" autocomplete="off"></label>
       <div class="filters"><button class="fbtn" data-act="pubr" data-r="" aria-pressed="${!ui.pub.r}">Semua</button>${RATINGS.map(r => `<button class="fbtn" data-act="pubr" data-r="${r}" aria-pressed="${ui.pub.r === r}"><span style="width:10px;height:10px;border-radius:50%;background:${RCOL[r]}"></span>${r}</button>`).join('')}
-      <label for="pubp" class="sr">Platform</label><select class="fsel" id="pubp" data-pub="p"><option value="">Semua platform</option>${['Pawagam', 'Penstriman', 'Televisyen'].map(p => `<option ${ui.pub.p === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>` };
+      <label for="pubp" class="sr">Platform</label><select class="fsel" id="pubp" data-pub="p"><option value="">Semua platform</option>${['Pawagam', 'Televisyen'].map(p => `<option ${ui.pub.p === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>` };
   }
   return {};
 }
@@ -123,14 +128,14 @@ function shell(content) {
     <div class="wrap band-in">
       <nav class="topnav" aria-label="Utama">${logoPill()}
         <div class="navpills">${nav.map(([k, n, ic]) => `<a href="#${k}" ${ui.route === k ? 'aria-current="page"' : ''}>${I[ic]}${n}${k === 'pegawai' && qn ? `<span class="cnt">${qn}</span>` : ''}</a>`).join('')}</div>
-        <div class="nav-r"><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span>
+        <div class="nav-r"><span class="mp-chip" title="Dibangunkan oleh Micropay">${mpLogo(18)}</span><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span>
           <button class="uchip" data-act="logout" title="Tukar peranan / log keluar"><span class="av">${R.av}</span><span><b>${esc(R.user)}</b><small>${R.sub} · Tukar peranan</small></span></button></div>
       </nav>
       <div class="band-hero"><div class="bh-l"><span class="kick"><i></i>${H.kick || ''}</span><h1>${H.title || ''}</h1>${H.desc ? `<p>${H.desc}</p>` : ''}${H.actions ? `<div class="bh-actions">${H.actions}</div>` : ''}${H.extra || ''}</div>
         ${H.stats ? `<div class="bh-stats">${H.stats.map(s => `<div class="gstat"><b class="tnum">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>` : ''}</div>
     </div></header>
   <main class="wrap content">${content}</main>
-  <footer class="wrap foot"><span>TAPIS untuk Lembaga Penapisan Filem · Data dihoskan di Malaysia · PDPA 2010 · Prototaip konsep, semua data adalah rekaan</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-act="logout">Tukar peranan</button><button class="btn btn-sm btn-ghost" data-act="askreset">Set semula data demo</button></span></footer>`;
+  <footer class="wrap foot"><span class="foot-l">${mpBy()}<span><b class="bline">Kejelasan dalam setiap bingkai.</b> TAPIS untuk Lembaga Penapisan Filem · Data dihoskan di AWS Region Malaysia · PDPA 2010 · Prototaip konsep, semua data adalah rekaan</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-act="logout">Tukar peranan</button><button class="btn btn-sm btn-ghost" data-act="askreset">Set semula data demo</button></span></footer>`;
 }
 
 // ---------- login (master page) ----------
@@ -149,11 +154,11 @@ function viewMasuk() {
     <p class="lg-note">Orang awam tidak perlu log masuk. Cari mana-mana filem untuk melihat klasifikasi rasmi, nasihat pengguna dan mengesahkan sijil melalui kod QR.</p>
     <button class="btn btn-pri btn-lg" data-act="login" style="width:100%">Teruskan ke Semakan Awam ${I.arrow}</button>`;
   else if (step === 1) panel = `<div class="lg-ph"><span class="ic">${crestHTML(R)}</span><span><small>${R.eyebrow}</small><b>${R.name}</b></span><span class="steppill">Langkah 1 daripada 2</span></div>
-    <div class="sample">Akaun contoh: <b>${esc(R.user)}</b>, ${R.sub.toLowerCase()}</div>
+    <div class="sample">Akaun contoh: <b>${esc(R.user)}</b>, ${R.sub.toLowerCase()}</div>${R.note ? `<div class="banner i">${I.lock}<span>${R.note}</span></div>` : ''}
     <div class="field"><label for="uid">ID pengguna</label><input class="inp mono" id="uid" value="${R.uid}" readonly></div>
     <button class="btn btn-pri btn-lg" data-act="lstep" style="width:100%">${I.msg}Hantar kod pengesahan</button>
     <button class="btn btn-lg" data-act="lstep" style="width:100%"><span class="mydid">MyD</span>Log masuk dengan MyDigital ID</button>
-    <p class="lg-note">Pegawai dan pengedar log masuk dengan identiti digital nasional. Tiada kata laluan disimpan dalam TAPIS.</p>
+    <p class="lg-note">Kakitangan LPF dan pengedar log masuk dengan identiti digital nasional (Amazon Cognito + MyDigital ID). Tiada kata laluan disimpan dalam TAPIS.</p>
     <p class="lg-proto">Prototaip: akaun contoh telah diisi dan mana-mana kod 6 digit diterima.</p>`;
   else panel = `<div class="lg-ph"><span class="ic">${crestHTML(R)}</span><span><small>${R.eyebrow}</small><b>${R.name}</b></span><span class="steppill">Langkah 2 daripada 2</span></div>
     <div class="sample">Kod dihantar ke telefon berdaftar bagi <b>${esc(R.user)}</b> (•••• 3391)</div>
@@ -164,42 +169,42 @@ function viewMasuk() {
   return `<header class="band lg-band"><div class="band-photo">${hs ? `<img src="${hs}" alt="">` : ''}</div><div class="band-scrim"></div>
     <div class="float-badges" aria-hidden="true"><span style="position:absolute;left:10px;top:40px">${badge('U', 64)}</span><span style="position:absolute;left:110px;top:0;animation-delay:-1s">${badge('P12', 58)}</span><span style="position:absolute;left:200px;top:70px">${badge('13', 60)}</span><span style="position:absolute;left:290px;top:10px">${badge('16', 62)}</span><span style="position:absolute;left:150px;top:130px">${badge('18', 58)}</span></div>
     <div class="filmstrip" aria-hidden="true"><div class="fs">${strip}${strip}</div></div>
-    <div class="wrap band-in"><nav class="topnav">${logoPill()}<div class="nav-r"><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span><a class="btn btn-gl btn-sm" href="#proses">Cara ia berfungsi</a></div></nav>
+    <div class="wrap band-in"><nav class="topnav">${logoPill()}<div class="nav-r"><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span><button class="btn btn-gl btn-sm" data-act="gocara">Cara ia berfungsi</button></div></nav>
       <div class="band-hero"><div class="bh-l"><span class="kick"><i></i>Platform Klasifikasi Filem Nasional</span><h1>Log masuk</h1><p>Pilih portal anda. Setiap satu hanya memaparkan apa yang diperlukan oleh peranan itu.</p></div></div></div></header>
   <main class="wrap">
     <div class="lg-main">
       <section aria-label="Portal">
         <div class="glass-card lg-list" role="radiogroup" aria-label="Portal">${roleOpt('pengedar')}
-          <div class="lg-gov"><span class="lg-gov-l">${I.landmark}KERAJAAN</span>${roleOpt('pegawai')}${roleOpt('pengurusan')}</div>${roleOpt('awam')}</div>
-        <div class="lg-links"><button class="glass-card lg-link" data-act="pickrole" data-r="pengedar"><span style="flex:1"><b>Daftar syarikat pengedar</b><small>Untuk penerbit, pengedar dan platform OTT</small></span>${I.next}</button>
+          <div class="lg-gov"><span class="lg-gov-l">${I.landmark}LEMBAGA PENAPISAN FILEM</span>${roleOpt('pegawai')}${roleOpt('ahli')}${roleOpt('penyelaras')}${roleOpt('pengerusi')}${roleOpt('pengurusan')}</div>${roleOpt('awam')}
+          ${roleOpt('pawagam')}</div>
+        <div class="lg-links"><button class="glass-card lg-link" data-act="pickrole" data-r="pengedar"><span style="flex:1"><b>Daftar syarikat pengedar</b><small>Untuk pemilik hak dan pengedar filem</small></span>${I.next}</button>
           <button class="glass-card lg-link" data-act="quickpublic"><span style="flex:1"><b>Semak klasifikasi tanpa log masuk</b><small>Untuk ibu bapa dan orang awam</small></span>${I.next}</button></div>
       </section>
-      <aside class="glass-card lg-panel">${panel}</aside>
+      <aside class="glass-card lg-panel">${panel}<div class="lg-by">${mpBy()}</div></aside>
     </div>
-    <div id="proses">${secProcess()}</div>
-    ${secMech()}
-    <div id="otak">${secBrain()}</div>
-    ${secArch()}
+    ${secExplain()}
   </main>
-  <footer class="wrap foot"><span>TAPIS untuk Lembaga Penapisan Filem · Data dihoskan di Malaysia · PDPA 2010</span><span>Prototaip konsep · nama, filem dan angka adalah rekaan</span></footer>`;
+  <footer class="wrap foot"><span class="foot-l">${mpBy()}<span>TAPIS untuk Lembaga Penapisan Filem · AWS Region Malaysia · PDPA 2010</span></span><span>Prototaip konsep · nama, filem dan angka adalah rekaan</span></footer>`;
 }
 
 // ---------- shared explainer sections ----------
-function secProcess() {
+function secProcess(bare) {
   const steps = [
-    ['upload', 'Pengedar muat naik', 'Log masuk dengan MyDigital ID, isi maklumat filem, muat naik DCP/MXF/MP4 dan bayar fi melalui FPX.', `<div class="mini mini-up"><i></i></div>`],
-    ['lock', 'Peti simpanan selamat', 'Fail disahkan (SHA-256), disulitkan dan diberi tera air forensik.', `<div class="mini mini-lock"></div>`],
-    ['brain', 'Otak AI KDN', 'Bingkai, audio dan sari kata dianalisis; setiap adegan diberi skor 8 kategori.', `<div class="mini mini-ai">${CATS.map((c, i) => `<span style="background:${c.c};animation-delay:${i * .12}s"></span>`).join('')}</div>`],
-    ['user', 'Pegawai LPF memutuskan', 'Pegawai menyemak penanda, mengesahkan bukti dan memilih klasifikasi.', `<div class="mini mini-ok"><span class="tick">${I.check}</span>Disahkan pegawai</div>`],
-    ['cert', 'Sijil digital', 'Sijil berkod QR dan nasihat pengguna dijana serta-merta.', `<div class="mini mini-cert">${badge('16', 26, true)}</div>`],
-    ['globe', 'Rekod awam & audit', 'Klasifikasi diterbitkan untuk orang awam, API dan audit OTT.', `<div class="mini mini-pub">${I.search}<span>Senja di Pel</span><span class="caret"></span></div>`],
+    ['upload', 'Pengedar memohon', 'Log masuk dengan MyDigital ID, memohon ikut jenis bahan dan membayar bayaran pertama ikut kategori.', `<div class="mini mini-up"><i></i></div>`],
+    ['lock', 'Urus setia PPF terima', 'DCP fizikal, pautan masa terhad atau fail diterima, disahkan dan diberi tera air.', `<div class="mini mini-lock"></div>`],
+    ['brain', 'Otak AI pra-saring', 'Filem: skor 8 kategori setiap adegan. Iklan: superlatif, halal, susunan logo & JAKIM.', `<div class="mini mini-ai">${CATS.map((c, i) => `<span style="background:${c.c};animation-delay:${i * .12}s"></span>`).join('')}</div>`],
+    ['layers', 'Penyelaras agih', 'Cadangan agihan AI ikut jam tontonan & SLA; penyelaras jadual tayangan dan pilih panel.', `<div class="mini mini-ok"><span class="tick">${I.check}</span>Agihan diluluskan</div>`],
+    ['user', 'Panel tonton & lapor', 'Filem: 3 ahli tonton bersama dan capai konsensus. Media lain: Ketua sahaja. Ketua tulis laporan.', `<div class="mini mini-ok"><span class="tick">${I.check}</span>Konsensus 3/3</div>`],
+    ['cert', 'Pengerusi lulus', 'Pengerusi meluluskan laporan, atau semakan kedua bersama JAKIM, PDRM atau MCMC.', `<div class="mini mini-cert">${badge('16', 26, true)}</div>`],
+    ['money', 'Bayaran baki', 'Baki dikira ikut durasi; keputusan dikeluarkan hanya selepas baki dibayar.', `<div class="mini mini-ok"><span class="tick">${I.check}</span>Baki diterima</div>`],
+    ['globe', 'Perakuan A & B', 'Perakuan A untuk filem; Perakuan B berkod QR unik bagi setiap pawagam; rekod awam.', `<div class="mini mini-pub">${I.search}<span>PB-2026-04</span><span class="caret"></span></div>`],
   ];
-  return `<div class="sec-h"><div><span class="eyebrow">Cara ia berfungsi</span><h2>Dari muat naik hingga sijil, dalam satu aliran</h2><p>Contoh: Studio Cahaya Timur menyerahkan «Senja di Pelabuhan». Setiap langkah di bawah berlaku dalam TAPIS dan direkod dalam jejak audit.</p></div></div>
-  <div class="proc"><div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
+  return `${bare ? `<p class="exlead">Contoh filem pawagam: Studio Cahaya Timur memohon «Senja di Pelabuhan». Setiap langkah berlaku dalam TAPIS dan direkod dalam jejak audit.</p>` : ''}<div class="sec-h" ${bare ? 'hidden' : ''}><div><span class="eyebrow">Cara ia berfungsi · aliran LPF</span><h2>Dari permohonan hingga Perakuan A &amp; B</h2><p>Contoh: Studio Cahaya Timur memohon «Senja di Pelabuhan». Setiap langkah di bawah berlaku dalam TAPIS dan direkod dalam jejak audit.</p></div></div>
+  <div class="proc proc8">
     ${steps.map(([ic, t, d, mini], i) => `<div class="pstep" style="--i:${i}"><span class="pic">${I[ic]}<span class="num">${i + 1}</span></span><b>${t}</b><p>${d}</p>${mini}</div>`).join('')}</div>`;
 }
 function secBrain() {
-  const ins = [['Bingkai video', 'Syot & objek'], ['Audio & dialog', 'Transkripsi BM/EN/ZH/TA'], ['Sari kata & teks', 'Teks pada skrin'], ['Metadata serahan', 'Genre, platform, kendiri']];
+  const ins = [['Bingkai video', 'Syot & objek'], ['Audio & dialog', 'Transkripsi BM/EN/ZH/TA'], ['Sari kata & teks', 'Teks pada skrin'], ['Metadata permohonan', 'Jenis media, genre, durasi']];
   const outs = [['Penanda adegan', 'Masa, kotak & bukti'], ['Skor 8 kategori', 'Setiap adegan 0–100'], ['Cadangan klasifikasi', 'U · P12 · 13 · 16 · 18'], ['Nasihat pengguna', 'Dijana automatik']];
   const ys = [170, 260, 350, 440];
   const short = ['Keganasan', 'Seks', 'Bahasa kesat', 'Dadah & alkohol', 'Agama', 'Seram', 'Isu sensitif', 'Bahaya'];
@@ -226,7 +231,7 @@ function secBrain() {
       ${LOBE.map(([a, b], i) => `<radialGradient id="lobe${i}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"></stop><stop offset=".18" stop-color="${a}"></stop><stop offset=".7" stop-color="${b}"></stop><stop offset="1" stop-color="#1E1B4B"></stop></radialGradient>`).join('')}
       <filter id="nglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.6" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
     </defs>
-    ${inPaths.map((p, i) => `<path class="flowline" d="${p}" stroke="#8EC5FF" style="animation-delay:${-i * .3}s"></path><circle r="4.5" fill="#D6E8FF"><animateMotion dur="${2.6 + i * .3}s" repeatCount="indefinite" path="${p}"></animateMotion></circle>`).join('')}
+    ${inPaths.map((p, i) => `<path class="flowline" d="${p}" stroke="#D8B4FE" style="animation-delay:${-i * .3}s"></path><circle r="4.5" fill="#F3E8FF"><animateMotion dur="${2.6 + i * .3}s" repeatCount="indefinite" path="${p}"></animateMotion></circle>`).join('')}
     ${outPaths.map((p, i) => `<path class="flowline" d="${p}" stroke="#FDE68A" style="animation-delay:${-i * .3}s"></path><circle r="4.5" fill="#FDE68A"><animateMotion dur="${2.4 + i * .35}s" repeatCount="indefinite" path="${p}"></animateMotion></circle>`).join('')}
     ${chips.map(ch => { const d = `M${ch.x} ${ch.top ? 62 : 548} Q ${(ch.x + 500) / 2} ${ch.top ? 150 : 490} 500 ${ch.top ? 232 : 408}`; return `<path class="flowline" d="${d}" stroke="${ch.c.c}" style="stroke-opacity:.8;animation-duration:2.2s"></path>${impulse(d, ch.c.c, 2.4 + (ch.i % 3) * .4, ch.i * .45, 4)}`; }).join('')}
     <ellipse class="brain-glow" cx="470" cy="300" rx="190" ry="150" fill="url(#bglow)"></ellipse>
@@ -243,51 +248,52 @@ function secBrain() {
     ${syn.map(([a, b], k) => impulse(`M${neurons[a][0]} ${neurons[a][1]} L ${neurons[b][0]} ${neurons[b][1]}`, NCOL[(a + k) % NCOL.length], 1.6 + (k % 4) * .35, (k * .31) % 2.4)).join('')}
     ${neurons.map(([x, y], i) => `<circle class="nring" cx="${x}" cy="${y}" r="5" stroke="${NCOL[i]}" style="animation-delay:${(i * .37) % 2.6}s"></circle><circle class="neuron" cx="${x}" cy="${y}" r="5" fill="${NCOL[i]}" filter="url(#nglow)" style="animation-delay:${(i * .37) % 2.6}s"></circle>`).join('')}
     <text class="title" x="505" y="506" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" letter-spacing=".06em">Otak AI KDN</text>
-    <text x="505" y="526" text-anchor="middle" font-size="11.5" fill="rgba(255,255,255,.8)">Model multimodal · hos berdaulat di Malaysia</text>
+    <text x="505" y="526" text-anchor="middle" font-size="11.5" fill="rgba(255,255,255,.8)">Model multimodal · AWS Region Malaysia</text>
     ${chips.map(ch => `<g class="cat8" style="--i:${ch.i}"><rect x="${ch.x - 62}" y="${ch.y - 18}" width="124" height="36" rx="18" fill="${ch.c.c}" stroke="${ch.c.c}" stroke-width="1.5"></rect><text x="${ch.x}" y="${ch.y + 5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">${ch.label}</text></g>`).join('')}
-    ${ins.map((t, i) => node(25, ys[i], 190, t[0], t[1], '#8EC5FF', 'l')).join('')}
+    ${ins.map((t, i) => node(25, ys[i], 190, t[0], t[1], '#D8B4FE', 'l')).join('')}
     ${outs.map((t, i) => node(785, ys[i], 190, t[0], t[1], '#FDE68A', 'r')).join('')}
-    <g><rect x="800" y="520" width="175" height="60" rx="16" fill="#FDE68A"></rect><text x="887" y="546" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0B2340">Pegawai LPF</text><text x="887" y="565" text-anchor="middle" font-size="11" fill="#0B2340">membuat keputusan muktamad</text></g>
+    <g><rect x="800" y="520" width="175" height="60" rx="16" fill="#FDE68A"></rect><text x="887" y="546" text-anchor="middle" font-size="13.5" font-weight="800" fill="#171342">Panel LPF</text><text x="887" y="565" text-anchor="middle" font-size="11" fill="#171342">membuat keputusan muktamad</text></g>
     <path class="flowline" d="M880 468 L 884 516" stroke="#FDE68A"></path>
     <path id="fb" class="flowline" d="M800 560 C 720 600, 640 560, 600 430" stroke="#F9A8D4" style="animation-direction:reverse"></path>
     <circle r="4.5" fill="#F9A8D4"><animateMotion dur="3.2s" repeatCount="indefinite" path="M800 560 C 720 600, 640 560, 600 430"></animateMotion></circle>
-    <text x="760" y="612" text-anchor="middle" font-size="11.5" fill="#F9A8D4" font-weight="700">Maklum balas pegawai → latihan semula model</text>
-    <text x="120" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#8EC5FF" letter-spacing=".08em">INPUT</text>
+    <text x="760" y="612" text-anchor="middle" font-size="11.5" fill="#F9A8D4" font-weight="700">Sah / tidak sah + sebab → latihan semula</text>
+    <text x="120" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#D8B4FE" letter-spacing=".08em">INPUT</text>
     <text x="880" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#FDE68A" letter-spacing=".08em">OUTPUT</text>
   </svg>`;
-  const mod = [['logo-gemini', 'Gemini', 'Analisis multimodal video, audio & teks'], ['logo-gemma', 'Gemma', 'Model terbuka dilatih setempat'], ['logo-vertexai', 'Vertex AI', 'Latihan, versi & pemantauan model'], ['logo-gdc', 'Google Distributed Cloud', 'Berjalan dalam pusat data di Malaysia']];
+  const mod = [['Amazon Bedrock', 'Model asas multimodal + Knowledge Base garis panduan LPF'], ['Amazon SageMaker', 'Model setempat dilatih keputusan LPF · ucapan BM, Cina & Tamil'], ['Amazon Rekognition', 'Objek, teks dan logo (termasuk logo halal) dalam bingkai'], ['AWS Region Malaysia', 'ap-southeast-5 · kandungan tidak keluar negara']];
   return `<section class="brainsec" style="margin-top:40px"><div class="brain-in">
-    <div class="brain-head"><div><span class="eyebrow" style="color:#8EC5FF">Otak AI KDN</span><h2>Bagaimana AI membaca setiap filem</h2><p>Setiap filem dipecahkan kepada adegan. Bingkai, audio, dialog dan teks dianalisis serentak, dan setiap adegan diberi skor 0–100 bagi 8 kategori. Skor tertinggi menentukan cadangan klasifikasi; pegawai membuat keputusan muktamad dan maklum balas mereka melatih semula model.</p></div></div>
+    <div class="brain-head"><div><span class="eyebrow" style="color:#D8B4FE">Otak AI KDN</span><h2>Bagaimana AI membaca setiap filem</h2><p>Setiap filem dipecahkan kepada adegan. Bingkai, audio, dialog dan teks dianalisis serentak, dan setiap adegan diberi skor 0–100 bagi 8 kategori. Skor tertinggi menentukan cadangan klasifikasi; panel LPF membuat keputusan muktamad dan maklum balas mereka (sah / tidak sah bersama sebab) melatih semula model.</p></div></div>
     <div class="brain-svg">${svg}</div>
     <div class="brain-steps">
       <div><span class="n">01 · PECAHAN ADEGAN</span><b>Filem dipecah kepada adegan</b><small>Pengesanan potongan syot dan perubahan lokasi.</small></div>
       <div><span class="n">02 · ANALISIS MULTIMODAL</span><b>Visual, audio & teks serentak</b><small>Objek, tindakan, ucapan, muzik dan sari kata.</small></div>
       <div><span class="n">03 · SKOR 8 KATEGORI</span><b>Setiap adegan 0–100</b><small>Dengan masa, kotak lokasi dan tahap keyakinan.</small></div>
       <div><span class="n">04 · PERATURAN LPF</span><b>Skor → klasifikasi</b><small>&lt;18 U · 18–33 P12 · 34–51 13 · 52–75 16 · ≥76 18</small></div>
-      <div><span class="n">05 · PEGAWAI MEMUTUSKAN</span><b>Manusia dalam gelung</b><small>Setiap pindaan direkod dan digunakan untuk latihan semula.</small></div>
+      <div><span class="n">05 · PANEL MEMUTUSKAN</span><b>Manusia dalam gelung</b><small>Agama, isu sensitif & LGBT: perlu pertimbangan panel.</small></div>
     </div>
-    <div class="model-row">${mod.map(([k, n, d]) => `<span class="mchip"><span class="lw">${img(k) ? `<img src="${img(k)}" alt="">` : ''}</span><span><b>${n}</b><small>${d}</small></span></span>`).join('')}</div>
-    <p style="margin:12px 0 0;font-size:11.5px;color:rgba(255,255,255,.6)">Komponen cadangan. Logo milik pemilik masing-masing; tiada pengesahan atau perkongsian rasmi dinyatakan.</p>
+    <div class="model-row">${mod.map(([n, d]) => `<span class="mchip"><span class="lw aws">AWS</span><span><b>${n}</b><small>${d}</small></span></span>`).join('')}</div>
+    <p style="margin:12px 0 0;font-size:11.5px;color:rgba(255,255,255,.6)">Data latihan filem diperoleh sendiri secara berlesen (LPF tidak berkongsi kandungan filem atas sebab keselamatan dan hak cipta). LPF membekalkan Akta, garis panduan, manual penapisan, pekeliling dan maklum balas pegawai. Komponen cadangan; nama perkhidmatan milik Amazon Web Services.</p>
   </div></section>`;
 }
 // ---------- view: utama ----------
 function viewHome() {
   const modImg = (k, ic) => { const u = img(...k.split('|')); return `<div class="ph-img">${u ? `<img src="${u}" alt="" loading="lazy">` : `<div class="pfb" style="${posterFb(k)}"></div>`}<span class="mi">${I[ic]}</span></div>`; };
   const R = role();
-  const mods = [['pengedar', 'gelora-01|cinema-seats', 'upload', 'Portal Pengedar', 'Penerbit, pengedar dan platform penstriman serah filem, bayar fi, jejak status dan muat turun sijil digital.'],
-    ['pegawai', 'senja-07|cinema-projector', 'screen', 'Stesen Kerja Pegawai', 'Tonton filem bersama penanda AI, analisis adegan 8 kategori dan cadangan klasifikasi.'],
-    ['pengurusan', 'hero-studio|data-centre', 'chart', 'Papan Pemuka Pengurusan', 'Tunggakan, masa keputusan, ketepatan AI, konsistensi panel, kutipan fi dan audit OTT.'],
-    ['awam', 'hero-cinema|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Ibu bapa semak klasifikasi dan nasihat pengguna bagi filem di pawagam, TV dan penstriman.']];
-  return `${secProcess()}
-  ${secMech()}
-  <div class="sec-h"><div><span class="eyebrow">Modul</span><h2>Empat portal, satu sistem</h2><p>Setiap portal hanya memaparkan apa yang diperlukan oleh peranan itu. Data mengalir terus antara portal.</p></div></div>
+  const mods = [['pengedar', 'gelora-01|cinema-seats', 'upload', 'Portal Pengedar', 'Pemilik hak dan pengedar memohon untuk filem, pita, iklan, poster dan bahan publisiti; bayar pertama & baki; Perakuan A & B.'],
+    ['iklan', 'hero-studio|cinema-seats', 'ai', 'AI Semakan Iklan & Publisiti', 'Dakwaan superlatif, logo halal, susunan logo dan perkara JAKIM disemak AI dalam beberapa saat.'],
+    ['pegawai', 'senja-07|cinema-projector', 'screen', 'Stesen Ketua Panel', 'Klik penanda untuk main klip, sahkan dengan sebab, konsensus panel dan laporan tapisan.'],
+    ['penyelaras', 'cinema-projector', 'layers', 'Ruang Penyelaras', 'Cadangan agihan AI mingguan ikut jam tontonan, SLA dan ketersediaan; jadual tayangan.'],
+    ['pengerusi', 'data-centre', 'cert', 'Peti Kelulusan Pengerusi', 'Luluskan laporan tapisan dan semakan kedua bersama JAKIM, PDRM atau MCMC.'],
+    ['pengurusan', 'hero-studio|data-centre', 'chart', 'Papan Pemuka Pengurusan', 'Tunggakan, ketepatan AI, kutipan, pemantauan Perakuan B dan sentimen awam (dalaman).'],
+    ['pawagam', 'cinema-seats|hero-cinema', 'screen', 'Portal Pawagam', 'Konsep untuk perbincangan: sahkan Perakuan B sebelum tayangan dan lapor sesi; LPF memantau secara masa nyata.'],
+    ['awam', 'hero-cinema|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Penonton semak klasifikasi dan deskriptor, dan imbas QR Perakuan B di pawagam.']];
+  return `<div class="sec-h" style="margin-top:28px"><div><span class="eyebrow">Modul</span><h2>Lapan ruang kerja, satu sistem</h2><p>Setiap portal hanya memaparkan apa yang diperlukan oleh peranan itu. Data mengalir terus antara portal.</p></div></div>
   <div class="mods">${mods.map(([k, im, ic, t, d]) => { const ok = R.mods.includes(k); return `<a class="card mod" href="${ok ? '#' + k : '#utama'}" ${ok ? '' : 'data-act="needrole" data-r="' + k + '"'}>${modImg(im, ic)}<div class="mb"><span class="t">${t}</span><span class="d">${d}</span><span class="go">${ok ? 'Buka portal →' : 'Log masuk sebagai peranan ini →'}</span></div></a>`; }).join('')}</div>
-  <div id="otak">${secBrain()}</div>
-  ${secArch()}
+  ${secExplain()}
   <div class="card" style="margin-top:28px"><div class="card-b pillars" style="padding:22px">
-    <div class="pillar"><span class="ic">${I.user}</span><div><b>Pegawai kekal berkuasa</b><p>AI hanya menanda dan mencadangkan. Setiap keputusan disahkan oleh pegawai LPF.</p></div></div>
+    <div class="pillar"><span class="ic">${I.user}</span><div><b>Panel kekal berkuasa</b><p>AI hanya menanda dan mencadangkan. Panel memutuskan dan Pengerusi meluluskan.</p></div></div>
     <div class="pillar"><span class="ic">${I.doc}</span><div><b>Jejak audit penuh</b><p>Siapa menonton, bila, dan mengapa klasifikasi dipinda direkod dalam sistem.</p></div></div>
-    <div class="pillar"><span class="ic">${I.data}</span><div><b>Data kekal di Malaysia</b><p>Hos berdaulat. Kandungan filem tidak keluar dari infrastruktur yang diluluskan.</p></div></div>
+    <div class="pillar"><span class="ic">${I.data}</span><div><b>Data kekal di Malaysia</b><p>AWS Region Malaysia (ap-southeast-5). Kandungan filem tidak keluar negara.</p></div></div>
     <div class="pillar"><span class="ic">${I.layers}</span><div><b>Konsisten antara panel</b><p>Keputusan lampau didigitalkan sebagai rujukan supaya filem serupa diklasifikasi sama.</p></div></div>
   </div></div>
   <p style="font-size:12px;color:var(--ink3);margin-top:14px">* Angka contoh untuk demonstrasi.</p>`;
@@ -300,9 +306,9 @@ const CAT_INFO = {
   seks: { what: 'Ciuman, bermesra, kebogelan, pakaian menjolok mata dan rujukan seksual', sig: 'Visual: kulit terdedah, pose · Teks: dialog seksual', eff: 'Menentukan klasifikasi umur' },
   bahasa: { what: 'Carutan, makian dan penghinaan dalam BM, Inggeris, Mandarin dan Tamil', sig: 'Audio: transkripsi ucapan · Teks: sari kata', eff: 'Menentukan klasifikasi umur' },
   dadah: { what: 'Rokok, arak, dadah, alat penagihan dan glamorisasi penggunaan', sig: 'Visual: objek & tingkah laku · Teks: nama bahan', eff: 'Menentukan klasifikasi umur' },
-  agama: { what: 'Unsur khurafat, ritual, simbol keagamaan dan isu akidah', sig: 'Visual: simbol, ritual · Audio/teks: bacaan & dialog', eff: 'Tidak menentukan umur; skor ≥40 disyorkan rujuk panel' },
+  agama: { what: 'Unsur khurafat, ritual, simbol keagamaan dan isu akidah', sig: 'Visual: simbol, ritual · Audio/teks: bacaan & dialog', eff: 'Tidak menentukan umur; perlu pertimbangan panel' },
   seram: { what: 'Imej ngeri, kejutan mendadak, makhluk ghaib dan suasana menakutkan', sig: 'Visual: imej ngeri · Audio: lonjakan bunyi', eff: 'Menentukan klasifikasi umur' },
-  sensitif: { what: 'Isu kaum, agama lain, politik dan institusi negara (3R)', sig: 'Audio & teks: dialog · Visual: simbol, bendera', eff: 'Tidak menentukan umur; skor ≥40 disyorkan rujuk panel' },
+  sensitif: { what: 'Isu kaum, agama lain, politik dan institusi negara (3R)', sig: 'Audio & teks: dialog · Visual: simbol, bendera', eff: 'Tidak menentukan umur; perlu pertimbangan panel' },
   bahaya: { what: 'Aksi boleh ditiru, jenayah terperinci dan memandu secara melulu', sig: 'Visual: aksi berisiko · Teks: kaedah jenayah', eff: 'Menentukan klasifikasi umur' },
 };
 const RANGE = { U: '0–17', P12: '18–33', '13': '34–51', '16': '52–75', '18': '76–100' };
@@ -331,20 +337,20 @@ function sceneDetailHTML(f, sc) {
   const topV = sc.scores[sc.top];
   return `<div class="card-h"><h2>${g(7)}Butiran adegan semasa · Adegan ${sc.i + 1}</h2><span class="chip">${tc(sc.s)} – ${tc(sc.e)} · ${esc(sc.name)}</span></div>
   <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
-    <div class="why">${badge(sc.rating, 52)}<div style="min-width:0"><b>Klasifikasi adegan: ${sc.rating}</b><div style="font-size:12.5px;color:var(--ink2);margin-top:2px">${topV >= 18 ? `Skor tertinggi ialah <b>${CAT[sc.top].n} ${topV}</b>, dalam julat ${RANGE[sc.rating]} → <b>${sc.rating}</b>.` : 'Tiada kategori melebihi 17 → <b>U</b>.'} ${sc.flags.length} penanda AI dalam adegan ini.${sc.panel ? ' <b>Disyorkan rujuk panel</b> (agama/isu sensitif ≥40).' : ''}</div></div></div>
+    <div class="why">${badge(sc.rating, 52)}<div style="min-width:0"><b>Klasifikasi adegan: ${sc.rating}</b><div style="font-size:12.5px;color:var(--ink2);margin-top:2px">${topV >= 18 ? `Skor tertinggi ialah <b>${CAT[sc.top].n} ${topV}</b>, dalam julat ${RANGE[sc.rating]} → <b>${sc.rating}</b>.` : 'Tiada kategori melebihi 17 → <b>U</b>.'} ${sc.flags.length} penanda AI dalam adegan ini.${sc.panel ? ' <b>Perlu pertimbangan panel</b> (agama/isu sensitif ≥40).' : ''}</div></div></div>
     <div class="scd">${CATS.map(c => { const v = sc.scores[c.k]; const fl = sc.flags.filter(x => x.cat === c.k);
       return `<div class="row"><span class="nm"><i style="background:${c.c}"></i>${c.n}</span><span class="v tnum" style="color:${v >= 52 ? c.c : 'var(--ink)'}">${v}</span><div class="bar"><i style="width:${v}%;background:${c.c}"></i></div><small>${fl.length ? fl.map(x => `${tc(x.s)} · ${x.sev} · ${Math.round(x.conf * 100)}% — ${esc(x.d)}`).join('<br>') : 'Tiada pengesanan · skor latar'}</small></div>`; }).join('')}</div>
   </div>`;
 }
 
 // ---------- view: pegawai ----------
-const AI_STEPS = ['Memecah filem kepada adegan dan syot', 'Transkripsi audio dan sari kata (BM/EN)', 'Analisis visual mengikut 8 kategori', 'Analisis dialog dan bahasa', 'Menjana skor adegan, cadangan klasifikasi dan nasihat pengguna'];
+const AI_STEPS = ['Memecah filem kepada adegan dan syot', 'Transkripsi audio dan sari kata (BM/EN/Cina/Tamil)', 'Analisis visual mengikut 8 kategori', 'Analisis dialog dan bahasa', 'Menjana skor adegan, cadangan klasifikasi dan nasihat pengguna'];
 function stepsHTML(p) {
   return AI_STEPS.map((s, i) => { const a = i * 20, b = a + 20; const cls = p >= b ? 'done' : p >= a ? 'now' : '';
     return `<li class="${cls}">${p >= b ? I.check : p >= a ? '<span class="spin"></span>' : '<span style="width:16px;display:inline-block;text-align:center">·</span>'}${s}</li>`; }).join('');
 }
 const GUIDE = [
-  ['Baris gilir', 'Pilih filem. Laluan ekspres didahulukan; lencana menunjukkan cadangan AI.'],
+  ['Tugasan', 'Bahan yang diagihkan oleh Penyelaras. Lencana menunjukkan cadangan AI.'],
   ['Pemain semakan', 'Salinan bertera air nama anda. Kotak AI menandakan kawasan dan kategori yang dikesan.'],
   ['Kawalan main', 'Main/jeda dan langkau ±10 saat untuk menonton semula adegan.'],
   ['Lompat penanda', 'Terus ke penanda AI seterusnya atau sebelumnya tanpa menonton keseluruhan filem.'],
@@ -352,9 +358,9 @@ const GUIDE = [
   ['Jalur adegan & 8 lorong', 'Jalur atas: klasifikasi setiap adegan. Lorong: penanda mengikut kategori. Klik untuk melompat.'],
   ['Butiran adegan semasa', 'Skor 0–100 bagi 8 kategori untuk adegan yang sedang ditonton, sebab klasifikasi dan bukti.'],
   ['Analisis adegan', 'Semua adegan dengan skor 8 kategori dan klasifikasi adegan. Klik baris untuk melompat.'],
-  ['Penanda AI', 'Sahkan (✓) atau tolak (✕) setiap penanda. Semua penanda tahap Tinggi perlu disemak.'],
+  ['Penanda AI', 'Klik masa untuk main klip. Sahkan atau Tidak sahkan dengan sebab (melatih semula AI). Minta pendapat ahli panel.'],
   ['Cadangan AI', 'Klasifikasi keseluruhan = adegan dengan skor tertinggi. Keyakinan dan faktor utama dipaparkan.'],
-  ['Keputusan pegawai', 'Pilih klasifikasi dan nasihat pengguna. Pindaan daripada AI memerlukan alasan. Sahkan atau rujuk panel.'],
+  ['Laporan Ketua Panel', 'Pilih klasifikasi dan deskriptor. Pindaan daripada AI memerlukan alasan. Hantar kepada Pengerusi atau cadang semakan kedua.'],
   ['Rubrik 8 kategori', 'Apa yang dikesan bagi setiap kategori, isyarat model dan julat skor kepada klasifikasi.'],
 ];
 function studioView() {
@@ -365,31 +371,30 @@ function studioView() {
   const guide = ui.guide ? `<div class="card full"><div class="card-h"><h2>${I.help}Panduan Stesen Kerja · cara menggunakan setiap kawalan</h2><button class="btn btn-sm" data-act="guide">Sembunyikan</button></div><div class="card-b"><div class="guide">${GUIDE.map((s, i) => `<div><span class="gnum">${i + 1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join('')}</div></div></div>` : '';
   const qHTML = studioBar(f);
   if (!f) return `<div class="studio">${guide}${qHTML}<div class="card full empty">Tiada filem dipilih. Pilih kes daripada baris gilir.</div></div>`;
-  const fh = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><div class="fhead"><div style="min-width:0"><span class="eyebrow">${f.id} · ${f.type} · ${f.genre}</span><h1>${esc(f.title)}</h1><div class="meta2">${f.lang} · ${f.min} minit · ${f.platform} · ${esc(f.dist)}</div></div>
+  const fh = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><div class="fhead"><div style="min-width:0"><span class="eyebrow">${f.id} · ${MT[mtypeOf(f)].n} · ${f.type} · ${f.genre}</span><h1>${esc(f.title)}</h1><div class="meta2">${f.lang} · ${f.min} minit · ${f.platform} · ${esc(f.dist)}</div></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px">${f.express ? `<span class="chip tag-x">${I.bolt}Ekspres · 48 jam</span>` : ''}${stChip(f.status)}<span class="chip">Diterima ${fmtDate(f.submitted)}</span></div></div>
-    ${f.selfRating && f.ai.done ? `<div class="banner v">${I.shield}<span><b>Audit klasifikasi kendiri OTT.</b> Platform mengisytiharkan <b>${f.selfRating}</b>, manakala AI mencadangkan <b>${f.ai.rating}</b>. Semak percanggahan ini sebelum membuat keputusan.</span></div>` : ''}
-    ${f.ai.done && f.ai.panel ? `<div class="banner w">${I.shield}<span><b>Disyorkan rujukan panel.</b> AI mengesan unsur agama/kepercayaan atau isu sensitif yang memerlukan pertimbangan panel.</span></div>` : ''}
-    ${f.status === 'Rujuk Panel' && f.panel ? `<div class="banner v">${I.shield}<span><b>Dirujuk kepada ${f.panel.name}</b> oleh ${esc(f.panel.by)} · sesi ${fmtDate(f.panel.at)}. ${esc(f.panel.reason)}</span></div>` : ''}
+    ${f.ai.done && f.ai.panel ? `<div class="banner w">${I.shield}<span><b>Perlu pertimbangan panel.</b> AI mengesan unsur agama/kepercayaan, isu sensitif atau LGBT. AI tidak mencadangkan keputusan bagi unsur ini; panel menilai.</span></div>` : ''}
+    ${secondBanner(f)}
     ${f.status === 'Rayuan' && f.appeal ? `<div class="banner v">${I.shield}<span><b>Rayuan pemohon</b> (difailkan ${fmtDate(f.appeal.at)}, pendengaran ${fmtDate(f.appeal.hearing)}): «${esc(f.appeal.grounds)}» Keputusan asal: tidak lulus, Kod ${f.decision ? f.decision.code : ''}.</span></div>` : ''}
     ${f.resubmitted ? `<div class="banner i">${I.upload}<span><b>Versi disunting diterima</b> ${fmtDate(f.resubmittedAt)}. Sahkan ${f.request.cuts.length} potongan yang diminta sebelum meluluskan ${f.request.rating}.</span></div>` : ''}
     ${f.status === 'Pindaan Diminta' ? `<div class="banner w">${I.clock}<span><b>Pindaan diminta</b> oleh ${esc(f.request.by)} pada ${fmtDate(f.request.at)}. Menunggu versi disunting daripada pengedar.</span></div>` : ''}
-    <div class="fmeta">${asg(f.assignee)}${slaChip(f)}<span class="chip">Tarikh akhir ${fmtDate(dueOf(f))}</span><button class="btn btn-sm btn-ghost" data-act="rec" data-id="${f.id}">${I.doc}Jejak kes</button></div></div></div>`;
+    <div class="fmeta">${asg(f.assignee)}${slaChip(f)}<span class="chip">Tarikh akhir ${fmtDate(dueOf(f))}</span><button class="btn btn-sm btn-ghost" data-act="rec" data-id="${f.id}">${I.doc}Jejak kes</button><button class="btn btn-sm btn-ghost" data-act="acclog" data-id="${f.id}">${I.lock}Akses &amp; tera air</button></div></div></div>`;
   if (!f.ai.done) {
     const p = Math.round(f.ai.progress); const u = img((media(f).stills || [])[0]);
     return `<div class="studio">${guide}${qHTML}<div class="col">${fh}
       <div class="card"><div class="card-h"><h2>${I.brain}Pra-saringan Otak AI KDN</h2><span class="chip st-Pra-saringan">8 kategori</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:16px">
         <div class="scan">${u ? `<img src="${u}" alt="">` : `<div class="pfb" style="${posterFb(f.title)};opacity:.6"></div>`}</div>
-        ${f.ai.running ? `<div class="prog"><i data-prog="${f.id}" style="width:${p}%"></i></div><div style="font-weight:700"><span data-progtxt="${f.id}">${p}</span>% selesai · pegawai boleh menyemak filem lain sementara menunggu</div><ul class="stepl" data-steps="${f.id}">${stepsHTML(p)}</ul>`
-        : `<p style="margin:0;color:var(--ink2);max-width:62ch">Filem ini sudah berada dalam peti simpanan selamat. Jalankan pra-saringan untuk memecah filem kepada adegan, memberi skor 8 kategori bagi setiap adegan dan menjana cadangan klasifikasi.</p><div><button class="btn btn-pri" data-act="runai" data-id="${f.id}">${I.brain}Mulakan pra-saringan AI</button></div>`}
+        ${f.ai.running ? `<div class="prog"><i data-prog="${f.id}" style="width:${p}%"></i></div><div style="font-weight:700"><span data-progtxt="${f.id}">${p}</span>% selesai · anggaran siap ${aiEta(f)} · Ketua Panel boleh menyemak bahan lain sementara menunggu</div><ul class="stepl" data-steps="${f.id}">${stepsHTML(p)}</ul>`
+        : `<p style="margin:0;color:var(--ink2);max-width:62ch">Filem ini sudah berada dalam peti simpanan selamat. Jalankan pra-saringan untuk memecah filem kepada adegan, memberi skor 8 kategori bagi setiap adegan dan menjana cadangan klasifikasi.</p><p style="margin:0;font-size:13px" class="muted">Anggaran masa pemprosesan: <b>${aiEta(f)}</b> bagi ${f.min} minit (sasaran: kurang daripada tempoh tayangan; tertakluk ujian dalaman).</p><div><button class="btn btn-pri" data-act="runai" data-id="${f.id}">${I.brain}Mulakan pra-saringan AI</button></div>`}
       </div></div></div>
       <div class="insp"><div class="card"><div class="card-h"><h2>Maklumat serahan</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px;font-size:13.5px"><p style="margin:0;color:var(--ink2)">${esc(f.synopsis)}</p>
-        <div class="sum"><span class="muted">Pemohon</span><b>${esc(f.dist)}</b><span class="muted">Bahasa</span><b>${f.lang}</b><span class="muted">Durasi</span><b>${f.min} minit</b><span class="muted">Laluan</span><b>${f.express ? 'Ekspres' : 'Biasa'}</b></div></div></div></div></div>`;
+        <div class="sum"><span class="muted">Pemohon</span><b>${esc(f.dist)}</b><span class="muted">Bahasa</span><b>${f.lang}</b><span class="muted">Durasi</span><b>${f.min} minit</b><span class="muted">Jenis bahan</span><b>${MT[mtypeOf(f)].n}</b></div></div></div></div></div>`;
   }
   const dur = f.min * 60; const fl = [...f.ai.flags].sort((a, b) => a.s - b.s); const scs = scenesOf(f); const cur = sceneAt(f, ui.time);
   const nOk = fl.filter(x => x.v === 'sah').length, nNo = fl.filter(x => x.v === 'tolak').length, nPend = fl.length - nOk - nNo;
   const ticks = [0, .25, .5, .75, 1].map(p => `<span>${tc(dur * p).slice(0, 5)}</span>`).join('');
   const player = `<div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px">${g(2)}${I.screen}Pemain semakan <span class="muted" style="font-weight:500;font-size:12.5px">· salinan bertera air · ${fl.length} penanda AI · ${scs.length} adegan</span></div>
-  <div class="player"><div class="frame" id="frame"></div>
+  <div class="player"><div class="clipbar" id="clipbar">${clipbarHTML(f)}</div><div class="frame" id="frame"></div>
     <div class="ctrls">${g(3)}<button class="btn play" data-act="play" id="playbtn" aria-label="Main atau jeda">${ui.playing ? I.pause : I.play}</button>
       <button class="btn" data-act="skip" data-d="-10">−10s</button><button class="btn" data-act="skip" data-d="10">+10s</button>
       ${g(4)}<button class="btn" data-act="jump" data-d="-1">${I.prev}Penanda</button><button class="btn" data-act="jump" data-d="1">Penanda${I.next}</button>
@@ -409,14 +414,13 @@ function studioView() {
     <div class="tbl-box" style="margin-top:8px;max-height:520px;overflow:auto"><table class="tbl stbl"><thead><tr><th>#</th><th>Masa</th><th>Adegan</th>${CATS.map(c => `<th class="cat" title="${c.n}"><span style="display:inline-flex;flex-direction:column;align-items:center;gap:3px"><i style="width:8px;height:8px;border-radius:2px;background:${c.c}"></i>${CAT_SHORT[c.k]}</span></th>`).join('')}<th>Klasifikasi</th><th>Pengesanan</th></tr></thead><tbody>
     ${scs.map(sc => `<tr class="click ${sc === cur ? 'scene-on' : ''}" data-act="seekscene" data-s="${sc.s}" data-scene="${sc.i}"><td class="tnum muted">${sc.i + 1}</td><td class="mono" style="font-size:12px;white-space:nowrap">${tc(sc.s).slice(0, 5)}–${tc(sc.e).slice(0, 5)}</td><td style="white-space:nowrap">${esc(sc.name)}</td>
       ${CATS.map(c => { const v = sc.scores[c.k]; return `<td style="text-align:center"><span class="heat" style="background:${hexA(c.c, .07 + v / 100 * .85)};color:${v > 50 ? '#fff' : 'var(--ink)'}">${v}</span></td>`; }).join('')}
-      <td>${badge(sc.rating, 28, true)}</td><td style="font-size:12px;min-width:170px">${sc.flags.length ? `${sc.flags.length} penanda · ${[...new Set(sc.flags.map(x => CAT[x.cat].n))].join(', ')}` : '<span class="muted">Tiada</span>'}${sc.panel ? ' · <b style="color:var(--violet)">rujuk panel</b>' : ''}</td></tr>`).join('')}
+      <td>${badge(sc.rating, 28, true)}</td><td style="font-size:12px;min-width:170px">${sc.flags.length ? `${sc.flags.length} penanda · ${[...new Set(sc.flags.map(x => CAT[x.cat].n))].join(', ')}` : '<span class="muted">Tiada</span>'}${sc.panel ? ' · <b style="color:var(--violet)">pertimbangan panel</b>' : ''}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="card-b" style="padding-top:10px"><div class="thr"><b style="font-size:12px;color:var(--ink3)">Julat skor → klasifikasi:</b>${RATINGS.map(r => `<span>${badge(r, 22, true)}${RANGE[r]}</span>`).join('')}<small class="muted">Klasifikasi adegan = kategori dengan skor tertinggi (tidak termasuk agama & isu sensitif).</small></div></div></div>`;
-  const flagTbl = `<div class="card"><div class="card-h"><h2>${g(9)}Penanda AI (${fl.length})</h2><span style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip st-Diluluskan">${nOk} disahkan</span><span class="chip">${nNo} ditolak</span><span class="chip st-Menunggu">${nPend} belum disemak</span></span></div>
-    <div class="tbl-box" style="margin-top:8px"><table class="tbl ftbl"><thead><tr><th>Masa</th><th>Adegan</th><th>Kategori · tahap</th><th>Huraian AI</th><th>Semakan</th><th>Potong</th></tr></thead><tbody>
-    ${fl.map(x => { const sc = sceneAt(f, x.s); return `<tr data-row="${x.id}"><td><button class="btn btn-sm mono" data-act="seekflag" data-fid="${x.id}">${tc(x.s)}</button></td><td style="white-space:nowrap">#${sc.i + 1} ${badge(sc.rating, 22, true)}</td><td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${catDot(x.cat)}<span style="white-space:nowrap">${sevChip(x.sev)} <span class="tnum" style="font-size:12px;color:var(--ink3)">AI ${Math.round(x.conf * 100)}%</span></span></div></td><td style="min-width:180px;color:var(--ink2)">${esc(x.d)}</td>
-      <td style="white-space:nowrap">${x.v ? `<button class="chip ${x.v === 'sah' ? 'st-Diluluskan' : ''}" style="border:0;cursor:pointer" data-act="vflag" data-fid="${x.id}" data-v="" title="Klik untuk batal">${x.v === 'sah' ? I.check + 'Sah' : I.x + 'Bukan isu'}</button>`
-        : `<button class="btn ibtn" data-act="vflag" data-fid="${x.id}" data-v="sah" aria-label="Sahkan penanda" title="Sah">${I.check}</button> <button class="btn ibtn" data-act="vflag" data-fid="${x.id}" data-v="tolak" aria-label="Bukan isu" title="Bukan isu">${I.x}</button>`}</td><td><button class="btn btn-sm cutb ${ui.dec[f.id] && ui.dec[f.id].cuts.includes(x.id) ? 'on' : ''}" data-act="cutflag" data-fid="${x.id}" title="Tandakan adegan ini untuk dipotong">✂ ${ui.dec[f.id] && ui.dec[f.id].cuts.includes(x.id) ? 'Dipotong' : 'Potong'}</button></td></tr>`; }).join('')}
+  const flagTbl = `<div class="card"><div class="card-h"><h2>${g(9)}Penanda AI (${fl.length})</h2><span style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip st-Diluluskan">${nOk} disahkan</span><span class="chip">${nNo} ditolak</span><span class="chip st-Menunggu">${nPend} belum disemak</span><span class="chip st-Pra-saringan" title="Penanda tidak disahkan bersama sebab menjadi data latihan semula">${I.brain}${retrainN()} untuk latihan semula</span></span></div>
+    <div class="tbl-box" style="margin-top:8px"><table class="tbl ftbl"><thead><tr><th>Masa (main klip)</th><th>Adegan</th><th>Kategori · tahap</th><th>Huraian AI</th><th>Sahkan / sebab</th><th>Potong</th></tr></thead><tbody>
+    ${fl.map(x => { const sc = sceneAt(f, x.s); return `<tr data-row="${x.id}"><td><button class="btn btn-sm mono" data-act="seekflag" data-fid="${x.id}">${tc(x.s)}</button></td><td style="white-space:nowrap">#${sc.i + 1} ${badge(sc.rating, 22, true)}</td><td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${catDot(x.cat)}<span style="white-space:nowrap">${sevChip(x.sev)} <span class="tnum" style="font-size:12px;color:var(--ink3)">AI ${Math.round(x.conf * 100)}%</span></span></div></td><td style="min-width:180px;color:var(--ink2)">${esc(x.d)}${panelFlagChip(x)}</td>
+      <td>${vCell(f, x)}</td><td><button class="btn btn-sm cutb ${ui.dec[f.id] && ui.dec[f.id].cuts.includes(x.id) ? 'on' : ''}" data-act="cutflag" data-fid="${x.id}" title="Tandakan adegan ini untuk dipotong">✂ ${ui.dec[f.id] && ui.dec[f.id].cuts.includes(x.id) ? 'Dipotong' : 'Potong'}</button></td></tr>`; }).join('')}
     </tbody></table></div></div>`;
   const rubric = `<details class="card rubric"${ui.guide ? ' open' : ''}><summary><span style="display:flex;align-items:center;gap:8px">${g(12)}Rubrik 8 kategori · bagaimana AI menilai</span><span class="chev">${I.down}</span></summary>
     <div class="tbl-box"><table class="tbl rub"><thead><tr><th>Kategori</th><th>Apa yang dikesan</th><th>Isyarat model</th><th>Kesan kepada klasifikasi</th><th>Skor filem ini</th></tr></thead><tbody>
@@ -437,10 +441,11 @@ function studioView() {
     <div class="card-b" style="border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Skor keseluruhan 8 kategori</div>
       ${CATS.map(c => { const v = f.ai.scores[c.k] || 0; return `<div class="catrow"><span class="nm"><i style="background:${c.c}"></i>${c.n}</span><span class="v tnum">${v}</span><div class="bar"><i style="width:${v}%;background:${c.c}"></i></div></div>`; }).join('')}
-      <p style="margin:4px 0 0;font-size:12px;color:var(--ink3)">Faktor utama: ${top.slice(0, 2).filter(t => t[1] > 15).map(t => t[0].n).join(', ') || 'tiada'}. AI hanya mencadangkan; keputusan muktamad dibuat oleh pegawai.</p>
+      <p style="margin:4px 0 0;font-size:12px;color:var(--ink3)">Faktor utama: ${top.slice(0, 2).filter(t => t[1] > 15).map(t => t[0].n).join(', ') || 'tiada'}. AI hanya mencadangkan; keputusan dibuat oleh panel dan diluluskan Pengerusi.</p>
     </div></div>`;
   const decCard = decCardHTML(f, fl);
-  return `<div class="studio">${guide}${qHTML}<div class="col">${fh}${player}<div class="card" id="sceneDetail" data-scene="${cur.i}">${sceneDetailHTML(f, cur)}</div>${slCard}${sceneTbl}${flagTbl}${rubric}</div><div class="insp">${aiCard}${decCard}</div></div>`;
+  syncCuts(f);
+  return `<div class="studio">${guide}${qHTML}<div class="col">${fh}${player}${sceneReview(f)}<div class="card" id="sceneDetail" data-scene="${cur.i}">${sceneDetailHTML(f, cur)}</div>${slCard}${sceneTbl}<details class="card rubric"><summary><span style="display:flex;align-items:center;gap:8px">${I.layers}Jadual semua penanda AI (${fl.length})</span><span class="chev">${I.down}</span></summary>${flagTbl}</details>${rubric}${actLogCard(f)}</div><div class="insp">${aiCard}${panelCard(f)}${decCard}</div></div>`;
 }
 function frameInner(f, sc, act) {
   const a = act[0]; const m = media(f);
@@ -474,131 +479,61 @@ function updatePlayer() {
 }
 
 
-function wizard() {
-  const w = ui.wiz, st = ui.wizStep;
-  const labels = [['Maklumat filem', 'Tajuk, jenis, durasi'], ['Muat naik', 'Fail ke peti selamat'], ['Perkhidmatan & bayaran', 'Laluan dan fi'], ['Pengesahan', 'Semak dan hantar']];
-  const steps = `<div class="card"><ol class="vsteps">${labels.map((l, i) => `<li class="${i + 1 === st ? 'on' : i + 1 < st || st === 5 ? 'done' : ''}"><b>${i + 1 < st || st === 5 ? '✓' : i + 1}</b><span>${l[0]}<small>${l[1]}</small></span></li>`).join('')}</ol></div>`;
-  const sel = (k, opts) => `<select class="inp" id="w-${k}" data-w="${k}">${opts.map(o => `<option ${w[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
-  const err = ui.wizErr ? `<div class="err" role="alert">${ui.wizErr}</div>` : '';
-  const nav = (next, label = 'Seterusnya') => `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px">${st > 1 ? '<button class="btn" data-act="wback">Kembali</button>' : '<span></span>'}<button class="btn btn-pri" data-act="${next}" ${st === 2 && w.uploaded < 100 ? 'disabled' : ''}>${label} ${I.arrow}</button></div>`;
-  const fm = { min: +w.min || 0, express: w.express, precheck: w.precheck };
-  let inner = '';
-  if (st === 1) inner = `<div class="card"><div class="card-h"><h2>Maklumat filem</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:16px">
-    <div class="grid2"><div class="field"><label for="w-title">Tajuk filem</label><input class="inp" id="w-title" data-w="title" value="${esc(w.title)}"></div>
-      <div class="field"><label for="w-type">Jenis kandungan</label>${sel('type', ['Filem cereka', 'Siri penstriman', 'Siri TV', 'Dokumentari', 'Treler', 'Iklan'])}</div>
-      <div class="field"><label for="w-genre">Genre</label>${sel('genre', Object.keys(GENRES))}<span class="hint">Untuk demo: genre mempengaruhi hasil pra-saringan AI.</span></div>
-      <div class="field"><label for="w-lang">Bahasa utama</label>${sel('lang', ['Bahasa Melayu', 'Bahasa Inggeris', 'Bahasa Mandarin', 'Bahasa Tamil', 'Lain-lain'])}</div>
-      <div class="field"><label for="w-min">Durasi (minit)</label><input class="inp tnum" id="w-min" data-w="min" inputmode="numeric" value="${esc(w.min)}"></div>
-      <div class="field"><label for="w-platform">Platform tayangan</label>${sel('platform', ['Pawagam', 'Penstriman', 'Televisyen'])}</div>
-      ${w.platform === 'Penstriman' ? `<div class="field"><label for="w-selfRating">Klasifikasi kendiri platform</label>${sel('selfRating', RATINGS)}<span class="hint">Diaudit oleh AI dan pegawai LPF.</span></div>` : ''}
-    </div>
-    <div class="field"><label for="w-synopsis">Sinopsis</label><textarea class="inp" id="w-synopsis" data-w="synopsis">${esc(w.synopsis)}</textarea></div>
-    ${err}${nav('wnext')}</div></div>`;
-  if (st === 2) inner = `<div class="card"><div class="card-h"><h2>Muat naik ke peti simpanan selamat</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:16px">
-    ${w.file ? `<div style="border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b class="mono" style="font-size:13px;word-break:break-all">${esc(w.file.name)}</b><span class="muted">${esc(w.file.size)}</span></div>
-        <div class="prog"><i id="upbar" style="width:${w.uploaded}%"></i></div><div id="uptxt" style="font-size:12.5px" class="muted">${w.uploaded < 100 ? `Memuat naik secara selamat… ${Math.round(w.uploaded)}%` : 'Muat naik selesai'}</div>
-        ${w.uploaded >= 100 ? `<ul class="stepl"><li class="done">${I.check}Checksum SHA-256 disahkan</li><li class="done">${I.check}Disulitkan (AES-256) dalam peti simpanan selamat</li><li class="done">${I.check}Tera air forensik dipasang pada salinan semakan</li></ul>` : ''}</div>`
-      : `<div class="drop"><span class="di">${I.upload}</span><b style="font-size:16px">Seret fail filem ke sini</b><span class="muted" style="font-size:13px">DCP, MXF, MOV atau MP4 · sambung semula automatik jika terputus</span>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px"><label class="btn btn-dark" for="wfile">Pilih fail</label><input id="wfile" type="file" accept="video/*,.mxf,.mov,.mp4" class="sr"><button class="btn" data-act="samplefile">Guna fail contoh</button></div>
-        <span style="font-size:12px" class="muted">Demo: fail tidak dihantar ke mana-mana; muat naik disimulasikan.</span></div>`}
-    ${nav('wnext')}</div></div>`;
-  if (st === 3) inner = `<div class="grid2" style="align-items:start"><div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px">
-      <div class="lbl">Laluan penapisan</div>
-      <label class="opt"><input type="radio" name="lane" data-w="express" value="0" ${!w.express ? 'checked' : ''}><span><b>Biasa</b><br><span class="muted" style="font-size:13px">Keputusan dalam 7 hari bekerja</span></span></label>
-      <label class="opt"><input type="radio" name="lane" data-w="express" value="1" ${w.express ? 'checked' : ''}><span><b>Ekspres</b> <span class="chip tag-x">${I.bolt}48 jam</span><br><span class="muted" style="font-size:13px">Keutamaan dalam baris gilir pegawai · fi ×${EXPRESS_MULT}</span></span></label>
-      <div class="lbl" style="margin-top:6px">Perkhidmatan tambahan</div>
-      <label class="opt"><input type="checkbox" data-w="precheck" ${w.precheck ? 'checked' : ''}><span><b>Laporan pra-semak AI untuk penerbit</b><br><span class="muted" style="font-size:13px">Salinan laporan penanda AI untuk suntingan awal · ${rm(PRECHECK_FEE)}</span></span></label>
-      <div class="lbl" style="margin-top:6px">Kaedah bayaran</div>
-      <div class="cks">${['FPX', 'JomPAY', 'Kad debit/kredit'].map(p => `<label class="ck"><input type="radio" name="pay" data-w="pay" value="${p}" ${w.pay === p ? 'checked' : ''}>${p}</label>`).join('')}</div>
-    </div></div>
-    <div class="card"><div class="card-h"><h3>Ringkasan fi</h3><span class="chip st-Diserahkan">Kadar contoh</span></div><div class="card-b"><div class="sum tnum">
-      <span>Fi penapisan (${fm.min} min × ${rm(RATE)})</span><b>${rm(fm.min * RATE)}</b>
-      ${w.express ? `<span>Caj ekspres (+${Math.round((EXPRESS_MULT - 1) * 100)}%)</span><b>${rm(fm.min * RATE * (EXPRESS_MULT - 1))}</b>` : ''}
-      ${w.precheck ? `<span>Laporan pra-semak AI</span><b>${rm(PRECHECK_FEE)}</b>` : ''}
-      <span class="tot">Jumlah</span><b class="tot">${rm(fee(fm))}</b></div>
-      <p style="font-size:12px;margin:12px 0 0" class="muted">Kadar dalam demo adalah contoh sahaja; jadual fi sebenar ditetapkan oleh LPF.</p></div></div></div>
-    <div style="margin-top:16px">${nav('wnext')}</div>`;
-  if (st === 4) inner = `<div class="card"><div class="card-h"><h2>Semak dan hantar</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:16px">
-    <div class="sum" style="max-width:600px"><span class="muted">Tajuk</span><b>${esc(w.title)}</b><span class="muted">Jenis / genre</span><b>${w.type} · ${w.genre}</b><span class="muted">Bahasa</span><b>${w.lang}</b><span class="muted">Durasi</span><b>${fm.min} minit</b><span class="muted">Platform</span><b>${w.platform}${w.platform === 'Penstriman' ? ` · kendiri ${w.selfRating}` : ''}</b><span class="muted">Fail</span><b class="mono" style="font-size:12.5px;word-break:break-all">${esc(w.file ? w.file.name : '')}</b><span class="muted">Laluan</span><b>${w.express ? 'Ekspres (48 jam)' : 'Biasa (7 hari bekerja)'}</b><span class="muted">Bayaran</span><b>${rm(fee(fm))} melalui ${w.pay}</b></div>
-    <label class="ck" style="align-self:flex-start;padding:10px 12px"><input type="checkbox" data-w="agree" ${w.agree ? 'checked' : ''}>Saya mengesahkan maklumat yang diberikan adalah benar dan lengkap.</label>
-    ${err}${nav('wsubmit', 'Hantar &amp; bayar (simulasi)')}</div></div>`;
-  if (st === 5) {
-    const f = film(ui.wizDone);
-    inner = `<div class="card" style="overflow:hidden"><div class="card-b" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding:24px">
-      ${poster(f, '', true)}<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px">
-      <span class="chip st-Diluluskan" style="align-self:flex-start">${I.check}Serahan diterima</span>
-      <h2 style="font-size:24px;font-weight:800">${esc(f.title)}</h2>
-      <div class="sum" style="max-width:420px"><span class="muted">No. rujukan</span><b class="mono">${f.id}</b><span class="muted">Bayaran diterima</span><b>${rm(fee(f))}</b><span class="muted">Status</span><b>${f.ai.done ? 'Menunggu semakan pegawai' : 'Pra-saringan AI'}</b></div>
-      <div><div class="lbl" style="margin-bottom:8px">Pra-saringan AI (automatik)</div><div class="prog"><i data-prog="${f.id}" style="width:${Math.round(f.ai.progress)}%"></i></div><div style="font-size:12.5px;margin-top:6px" class="muted"><span data-progtxt="${f.id}">${Math.round(f.ai.progress)}</span>% · pengedar dimaklumkan melalui e-mel apabila keputusan dibuat</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn btn-pri" data-act="gofilm" data-id="${f.id}">Buka di Stesen Kerja Pegawai ${I.arrow}</button><button class="btn" data-act="wreset">Serahan baharu lain</button><button class="btn btn-ghost" data-act="ptab" data-v="list">Kembali ke senarai</button></div>
-    </div></div></div>`;
-    return inner.replace('class="ph-img "', 'class="ph-img " style="width:180px;aspect-ratio:2/3;border-radius:14px;flex-shrink:0"');
-  }
-  return `<div class="wz">${steps}<div style="min-width:0">${inner}</div></div>`;
-}
 // ---------- view: pengurusan ----------
 function viewPengurusan() {
   const now = new Date(); const m = now.getMonth();
   const months = Array.from({ length: 6 }, (_, i) => MONTHS[(m - 5 + i + 12) % 12]);
-  const base = { Pawagam: [62, 58, 71, 66, 74, 69], Penstriman: [148, 162, 171, 189, 203, 214], Televisyen: [88, 84, 91, 87, 95, 92] };
-  S.films.filter(f => f.user).forEach(f => { base[f.platform][5] += 1; });
-  const subsMonth = base.Pawagam[5] + base.Penstriman[5] + base.Televisyen[5];
+  const base = { 'Filem pawagam': [62, 58, 71, 66, 74, 69], 'Iklan & publisiti': [148, 162, 171, 189, 203, 214], 'Pita (TV)': [88, 84, 91, 87, 95, 92] };
+  S.films.filter(f => f.user).forEach(f => { base[mtypeOf(f) === 'pita' ? 'Pita (TV)' : 'Filem pawagam'][5] += 1; }); S.ads.filter(a => a.user).forEach(() => { base['Iklan & publisiti'][5] += 1; });
+  const subsMonth = Object.values(base).reduce((s, a) => s + a[5], 0);
   const q = queue();
   const decided = S.films.filter(f => f.decision && f.decision.by === OFFICER);
   const agreeN = 412 + decided.filter(f => f.decision.agreed).length, agreeD = 468 + decided.length;
-  const dist = { U: 61, P12: 48, '13': 72, '16': 64, '18': 39 }; decided.forEach(f => dist[f.decision.rating]++);
+  const dist = { U: 61, P12: 48, '13': 72, '16': 64, '18': 39 }; decided.forEach(f => { if (f.decision.rating) dist[f.decision.rating]++; });
   const distTot = Object.values(dist).reduce((a, b) => a + b, 0);
   let accP = 0; const conic = RATINGS.map(r => { const a = accP; accP += dist[r] / distTot * 100; return `${RCOL[r]} ${a.toFixed(2)}% ${accP.toFixed(2)}%`; }).join(',');
-  const rev = { 'Pawagam': 184200, 'Penstriman (OTT)': 391500, 'Televisyen': 98400, 'Caj ekspres': 72600, 'Pra-semak AI': 18500 };
-  S.payments.forEach(p => { const b = p.min * RATE; rev[p.platform === 'Penstriman' ? 'Penstriman (OTT)' : p.platform] += b; if (p.express) rev['Caj ekspres'] += b * (EXPRESS_MULT - 1); if (p.precheck) rev['Pra-semak AI'] += PRECHECK_FEE; });
+  const rev = { 'Filem pawagam (pertama + baki)': 284200, 'Pita (TV)': 98400, 'Iklan': 121500, 'Poster & publisiti': 46300, 'Perakuan B (pelekat)': 18500 };
+  S.payments.forEach(p => { const k = p.mt === 'pita' ? 'Pita (TV)' : p.mt === 'iklan' ? 'Iklan' : ['poster', 'publisiti'].includes(p.mt) ? 'Poster & publisiti' : p.mt === 'pb' ? 'Perakuan B (pelekat)' : 'Filem pawagam (pertama + baki)'; rev[k] += p.amount || 0; });
   const revTot = Object.values(rev).reduce((a, b) => a + b, 0); const revMax = Math.max(...Object.values(rev));
   const acc = { ganas: 93, seks: 89, bahasa: 95, dadah: 91, agama: 78, seram: 90, sensitif: 74, bahaya: 86 };
   const W = 640, H = 250, pl = 40, pb = 30, pt = 18, cw = (W - pl - 10) / 6;
-  const tot = months.map((_, i) => base.Pawagam[i] + base.Penstriman[i] + base.Televisyen[i]);
+  const tot = months.map((_, i) => Object.values(base).reduce((s, a) => s + a[i], 0));
   const ymax = Math.ceil(Math.max(...tot) / 100) * 100; const ys = v => pt + (H - pt - pb) * (1 - v / ymax);
-  const ser = [['Penstriman', '#1E7BF2'], ['Televisyen', '#8EC5FF'], ['Pawagam', '#0A2463']];
+  const ser = [['Iklan & publisiti', '#7C3AED'], ['Pita (TV)', '#D8B4FE'], ['Filem pawagam', '#171342']];
   let bars = '';
   months.forEach((mo, i) => { let a0 = 0; const x = pl + i * cw + cw * 0.24, w = cw * 0.52;
     ser.forEach(([k, c], si) => { const v = base[k][i]; const y1 = ys(a0 + v), h = ys(a0) - ys(a0 + v); bars += `<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, h - 2).toFixed(1)}" rx="${si === 2 ? 6 : 3}" fill="${c}"${i === 5 ? '' : ' opacity=".82"'}></rect>`; a0 += v; });
-    bars += `<text x="${(x + w / 2).toFixed(1)}" y="${(ys(a0) - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0D1B2A">${a0}</text><text x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="${i === 5 ? 800 : 500}" fill="#5F7186">${mo}</text>`; });
-  let grid = ''; for (let v = 0; v <= ymax; v += 100) grid += `<line x1="${pl}" x2="${W - 10}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E3EAF2" stroke-dasharray="${v ? '3 4' : '0'}"></line><text x="${pl - 10}" y="${ys(v) + 4}" text-anchor="end" font-size="11" fill="#8696A8">${v}</text>`;
-  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Serahan bulanan mengikut platform">${grid}${bars}</svg>`;
+    bars += `<text x="${(x + w / 2).toFixed(1)}" y="${(ys(a0) - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#232239">${a0}</text><text x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="${i === 5 ? 800 : 500}" fill="#67657C">${mo}</text>`; });
+  let grid = ''; for (let v = 0; v <= ymax; v += 100) grid += `<line x1="${pl}" x2="${W - 10}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E6E5F0" stroke-dasharray="${v ? '3 4' : '0'}"></line><text x="${pl - 10}" y="${ys(v) + 4}" text-anchor="end" font-size="11" fill="#8D8AA4">${v}</text>`;
+  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Permohonan bulanan mengikut jenis media">${grid}${bars}</svg>`;
   const spark = [9.4, 8.7, 6.2, 4.8, 3.6, 3.1]; const sx = i => 4 + i * 18, sy = v => 4 + 26 * (1 - (v - 2) / 8);
-  const sparkSvg = `<svg width="98" height="34" viewBox="0 0 98 34" aria-hidden="true"><polyline points="${spark.map((v, i) => sx(i) + ',' + sy(v)).join(' ')}" fill="none" stroke="#1460E0" stroke-width="2.2" stroke-linejoin="round"></polyline><circle cx="${sx(5)}" cy="${sy(3.1)}" r="3.5" fill="#1460E0"></circle></svg>`;
-  const ott = [
-    { p: 'Platform Penstriman B', t: 'Rimba Terlarang', self: '16', ai: '16', st: 'Sepadan', c: 'st-Diluluskan' },
-    { p: 'Platform Penstriman C', t: 'Hari Raya di Kota', self: 'U', ai: 'U', st: 'Sepadan', c: 'st-Diluluskan' },
-    { p: 'Platform Penstriman A', t: 'Kota Tanpa Tidur', self: '16', ai: '18', st: 'Dipinda kepada 18', c: 'st-Rujuk' },
-    { p: 'Platform Penstriman C', t: 'Misi Angkasa', self: 'P12', ai: 'P12', st: 'Sepadan', c: 'st-Diluluskan' },
-  ];
-  S.films.filter(f => f.selfRating).forEach(f => ott.unshift({ p: f.dist, t: f.title, self: f.selfRating, ai: f.ai.done ? f.ai.rating : '…', st: f.decision ? (f.decision.rating === f.selfRating ? 'Sepadan' : `Dipinda kepada ${f.decision.rating}`) : (f.ai.done && f.ai.rating !== f.selfRating ? 'Perlu semakan' : 'Dalam proses'), c: f.decision ? 'st-Rujuk' : 'st-Menunggu', id: f.decision ? null : f.id }));
-  const logIc = w => w === 'Sistem' ? ['brain', '#E8F2FF', '#1460E0'] : w === OFFICER || w === 'Pegawai Penapis' ? ['user', '#E2F8EE', '#0E8F57'] : ['upload', '#EFEBFD', '#5B3FC0'];
+  const sparkSvg = `<svg width="98" height="34" viewBox="0 0 98 34" aria-hidden="true"><polyline points="${spark.map((v, i) => sx(i) + ',' + sy(v)).join(' ')}" fill="none" stroke="#6D28D9" stroke-width="2.2" stroke-linejoin="round"></polyline><circle cx="${sx(5)}" cy="${sy(3.1)}" r="3.5" fill="#6D28D9"></circle></svg>`;
+  const logIc = w => w === 'Sistem' ? ['brain', '#F3EEFE', '#6D28D9'] : w === CHAIR ? ['cert', '#FFF4D6', '#8A5A00'] : OFFICERS.includes(w) || AHLI.includes(w) || w === PENYELARAS ? ['user', '#E2F8EE', '#047857'] : ['upload', '#EFEBFD', '#5B3FC0'];
   return `<div class="kpis">
-      <div class="card kpi"><div class="top"><small>Serahan bulan ini</small><span class="ki">${I.layers}</span></div><b class="tnum">${num(subsMonth)}</b><span class="dl"><span class="up">▲ ${Math.max(1, Math.round((subsMonth / 372 - 1) * 100))}%</span> berbanding ${months[4]}</span></div>
-      <div class="card kpi"><div class="top"><small>Dalam baris gilir</small><span class="ki">${I.clock}</span></div><b class="tnum">${q.length + 33}</b><span class="dl">${q.filter(f => f.express).length + 5} ekspres · ${q.filter(f => f.status === 'Rujuk Panel').length + 3} di panel</span></div>
+      <div class="card kpi"><div class="top"><small>Permohonan bulan ini</small><span class="ki">${I.layers}</span></div><b class="tnum">${num(subsMonth)}</b><span class="dl"><span class="up">▲ ${Math.max(1, Math.round((subsMonth / 372 - 1) * 100))}%</span> berbanding ${months[4]}</span></div>
+      <div class="card kpi"><div class="top"><small>Dalam baris gilir</small><span class="ki">${I.clock}</span></div><b class="tnum">${q.length + 33}</b><span class="dl">${q.filter(f => f.status === 'Kelulusan Pengerusi').length + 4} di Pengerusi · ${q.filter(f => f.status === 'Semakan Kedua').length + 2} semakan kedua</span></div>
       <div class="card kpi"><div class="top"><small>Purata masa keputusan</small>${sparkSvg}</div><b class="tnum">3.1 hari</b><span class="dl">Turun daripada 9.4 hari pada ${months[0]}</span></div>
-      <div class="card kpi"><div class="top"><small>Persetujuan AI–pegawai</small><span class="ki">${I.ai}</span></div><b class="tnum">${(agreeN / agreeD * 100).toFixed(1)}%</b><span class="dl">${num(agreeN)} daripada ${num(agreeD)} keputusan</span></div>
-      <div class="card kpi"><div class="top"><small>Kutipan fi bulan ini</small><span class="ki">${I.money}</span></div><b class="tnum">${rm(revTot)}</b><span class="dl">Termasuk OTT &amp; ekspres</span></div>
+      <div class="card kpi"><div class="top"><small>Persetujuan AI–panel</small><span class="ki">${I.ai}</span></div><b class="tnum">${(agreeN / agreeD * 100).toFixed(1)}%</b><span class="dl">${num(agreeN)} daripada ${num(agreeD)} keputusan</span></div>
+      <div class="card kpi"><div class="top"><small>Kutipan fi bulan ini</small><span class="ki">${I.money}</span></div><b class="tnum">${rm(revTot)}</b><span class="dl">Bayaran pertama + baki + Perakuan B</span></div>
     </div>
     <div class="dgrid">
-      <div class="card span-7"><div class="card-h"><h2>Serahan bulanan mengikut platform</h2><div class="legend">${ser.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('')}</div></div><div class="card-b" style="overflow-x:auto">${chart}</div></div>
+      <div class="card span-7"><div class="card-h"><h2>Permohonan bulanan mengikut jenis media</h2><div class="legend">${ser.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('')}</div></div><div class="card-b" style="overflow-x:auto">${chart}</div></div>
       <div class="card span-5"><div class="card-h"><h2>Taburan klasifikasi · ${MONTHS[m]}</h2></div><div class="card-b" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center">
         <div class="donut" style="background:conic-gradient(${conic})"><span><b class="tnum">${distTot}</b><small>keputusan</small></span></div>
         <div style="display:flex;flex-direction:column;gap:10px;min-width:150px">${RATINGS.map(r => `<div style="display:flex;align-items:center;gap:10px">${badge(r, 28, true)}<span style="flex:1;font-size:13px" class="muted">${Math.round(dist[r] / distTot * 100)}%</span><b class="tnum">${dist[r]}</b></div>`).join('')}</div>
       </div></div>
-      <div class="card span-6"><div class="card-h"><h2>Ketepatan AI mengikut kategori</h2><span style="font-size:12px" class="muted">% penanda disahkan pegawai</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:11px">
-        ${CATS.map(c => `<div class="catrow"><span class="nm"><i style="background:${c.c}"></i>${c.n}${acc[c.k] < 80 ? ' <span class="chip sev-Sederhana" style="padding:1px 8px;font-size:11px">Latih semula</span>' : ''}</span><span class="v tnum">${acc[c.k]}%</span><div class="bar"><i style="width:${acc[c.k]}%;background:${acc[c.k] < 80 ? '#E08A2C' : '#1460E0'}"></i></div></div>`).join('')}
+      <div class="card span-6"><div class="card-h"><h2>Ketepatan AI mengikut kategori</h2><span style="font-size:12px" class="muted">% penanda disahkan panel · ${retrainN()} maklum balas latihan semula</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:11px">
+        ${CATS.map(c => `<div class="catrow"><span class="nm"><i style="background:${c.c}"></i>${c.n}${acc[c.k] < 80 ? ' <span class="chip sev-Sederhana" style="padding:1px 8px;font-size:11px">Latih semula</span>' : ''}</span><span class="v tnum">${acc[c.k]}%</span><div class="bar"><i style="width:${acc[c.k]}%;background:${acc[c.k] < 80 ? '#E08A2C' : '#6D28D9'}"></i></div></div>`).join('')}
       </div></div>
-      <div class="card span-6"><div class="card-h"><h2>Audit klasifikasi kendiri OTT</h2></div><div class="tbl-box" style="margin-top:8px"><table class="tbl"><thead><tr><th>Platform</th><th>Tajuk</th><th>Kendiri</th><th>AI</th><th>Status</th></tr></thead><tbody>
-        ${ott.map(o => `<tr><td class="muted">${esc(o.p)}</td><td><b>${esc(o.t)}</b></td><td>${badge(o.self, 28, true)}</td><td>${o.ai === '…' ? '…' : badge(o.ai, 28, true)}</td><td>${o.id ? `<button class="btn btn-sm btn-pri" data-act="gofilm" data-id="${o.id}">${o.st} →</button>` : `<span class="chip ${o.c}">${o.st}</span>`}</td></tr>`).join('')}
-      </tbody></table></div></div>
+      ${sentimenCard()}
       <div class="card span-6"><div class="card-h"><h2>Konsistensi panel</h2><span style="font-size:12px" class="muted">90 hari terakhir</span></div><div class="tbl-box" style="margin-top:8px"><table class="tbl"><thead><tr><th>Panel</th><th>Keputusan</th><th>Selari AI</th><th>Rayuan</th><th>Skor</th></tr></thead><tbody>
         ${[['Panel A', 128, 91, 2, 0.94], ['Panel B', 117, 87, 4, 0.89], ['Panel C', 109, 84, 6, 0.82], ['Panel D', 114, 90, 1, 0.93]].map(p => `<tr><td><b>${p[0]}</b></td><td class="tnum">${p[1]}</td><td class="tnum">${p[2]}%</td><td class="tnum">${p[3]}</td><td>${p[4] < 0.85 ? `<span class="chip sev-Sederhana">${p[4].toFixed(2)} · perlu kalibrasi</span>` : `<span class="chip st-Diluluskan">${p[4].toFixed(2)}</span>`}</td></tr>`).join('')}
       </tbody></table></div></div>
       <div class="card span-6"><div class="card-h"><h2>Kutipan mengikut sumber</h2><b class="tnum">${rm(revTot)}</b></div><div class="card-b">
-        ${Object.entries(rev).map(([k, v]) => `<div class="hb"><span style="font-size:13px">${k}</span><div class="bar"><i style="width:${v / revMax * 100}%;background:linear-gradient(90deg,#1460E0,#22B5F0)"></i></div><b class="tnum" style="text-align:right;font-size:13px">${rm(v)}</b></div>`).join('')}
+        ${Object.entries(rev).map(([k, v]) => `<div class="hb"><span style="font-size:13px">${k}</span><div class="bar"><i style="width:${v / revMax * 100}%;background:linear-gradient(90deg,#6D28D9,#C026D3)"></i></div><b class="tnum" style="text-align:right;font-size:13px">${rm(v)}</b></div>`).join('')}
       </div></div>
       ${mgmtExtra()}
+      ${mgmtNew()}
       <div class="card span-12"><div class="card-h"><h2>Jejak audit terkini</h2><span style="font-size:12px" class="muted">Setiap tindakan direkod</span></div><div class="card-b"><ul class="log">
         ${S.log.slice(0, 10).map(l => { const [ic, bg, fg] = logIc(l.who); return `<li><span class="lic" style="background:${bg};color:${fg}">${I[ic]}</span><time datetime="${l.at}">${fmtDate(l.at).replace(/ \d{4}$/, '')} · ${fmtTime(l.at)}</time><span><b>${esc(l.who)}</b> · ${esc(l.what)}</span></li>`; }).join('')}
       </ul></div></div>
@@ -608,14 +543,14 @@ function viewPengurusan() {
 // ---------- certificate ----------
 function showCert(id) {
   const f = film(id); const d = f.decision;
-  openModal('Sijil klasifikasi digital', `<div class="cert">
-    <div class="cert-h"><img src="${LOGO_DARK}" alt="Logo LPF"><div style="text-align:right"><div class="eyebrow" style="color:var(--maroon);margin:0">Sijil Klasifikasi Filem</div><div class="mono" style="font-size:13px;font-weight:700">${f.cert}</div></div></div>
+  openModal('Perakuan A · sijil klasifikasi digital', `<div class="cert">
+    <div class="cert-h"><img src="${LOGO_DARK}" alt="Logo LPF"><div style="text-align:right"><div class="eyebrow" style="color:var(--maroon);margin:0">Perakuan A · Klasifikasi Filem</div><div class="mono" style="font-size:13px;font-weight:700">${f.cert}</div></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
       <div style="flex:1 1 300px;min-width:0"><h2 style="font-size:24px;font-weight:800;margin-bottom:14px">${esc(f.title)}</h2>
-      <dl><dt>Jenis</dt><dd>${f.type}</dd><dt>Bahasa</dt><dd>${f.lang}</dd><dt>Durasi</dt><dd>${f.min} minit</dd><dt>Platform</dt><dd>${f.platform}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd><dt>Tarikh keputusan</dt><dd>${fmtDate(d.at)}</dd><dt>Disahkan oleh</dt><dd>${esc(d.by)}</dd><dt>Nasihat pengguna</dt><dd>${d.advice.length ? d.advice.join(', ') : 'Tiada'}</dd></dl></div>
+      <dl><dt>Jenis</dt><dd>${f.type}</dd><dt>Bahasa</dt><dd>${f.lang}</dd><dt>Durasi</dt><dd>${f.min} minit</dd><dt>Jenis bahan</dt><dd>${MT[mtypeOf(f)].n}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd><dt>Tarikh keputusan</dt><dd>${fmtDate(d.at)}</dd><dt>Ketua Panel</dt><dd>${esc(d.by)}</dd><dt>Diluluskan oleh</dt><dd>${esc(d.chairBy || CHAIR)}, Pengerusi</dd><dt>Deskriptor</dt><dd>${d.advice.length ? d.advice.join(', ') : 'Tiada'}</dd></dl></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:14px">${badge(d.rating, 112)}${qr(f.cert, 108)}<span style="font-size:11.5px;text-align:center" class="muted">Imbas untuk sahkan<br>di TAPIS</span></div>
     </div>
-    <div style="font-size:11.5px;border-top:1px dashed var(--line-2);padding-top:12px" class="muted">Contoh sijil dalam prototaip EzGIG. Bukan dokumen rasmi.</div>
+    <div style="font-size:11.5px;border-top:1px dashed var(--line-2);padding-top:12px" class="muted">Contoh Perakuan A dalam prototaip TAPIS (dibangunkan oleh Micropay). Bukan dokumen rasmi.</div>
   </div>`);
 }
 
