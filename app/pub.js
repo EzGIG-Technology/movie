@@ -15,7 +15,7 @@ function pPoster(f, cls = '') {
   return `<div class="pp ${cls}">${u ? `<img src="${u}" alt="Poster ${esc(f.title)}" loading="lazy">` : `<div class="pfb2" style="${posterFb(f.title)}"><span class="pg">${esc(f.genre)}</span><b>${esc(f.title)}</b><small>${esc(f.dist)}</small></div>`}<span class="pb">${badge(f.decision.rating, 40, true)}</span></div>`;
 }
 function pCard(f) {
-  return `<button class="pc" data-act="pubfilm" data-id="${f.id}">${pPoster(f)}<span class="pc-t">${esc(f.title)}</span><span class="pc-m">${f.year} · ${f.genre.replace(' / Animasi', '')} · ${runtime(f.min)}</span></button>`;
+  return `<button class="pc" data-act="pubfilm" data-id="${f.id}">${pPoster(f)}<span class="pc-t">${esc(f.title)}</span><span class="pc-m">${f.year} · ${f.genre.replace(' / Animasi', '')} · ${runtime(f.min)}</span><span class="pc-d">${esc(descLine(f))}</span></button>`;
 }
 function pRow(title, list, sub) {
   if (!list.length) return '';
@@ -23,7 +23,7 @@ function pRow(title, list, sub) {
 }
 function pNav() {
   const R = role(); const staff = R && S.role !== 'awam';
-  const links = [['', 'Utama'], ['Pawagam', 'Pawagam'], ['Penstriman', 'Penstriman'], ['Televisyen', 'Televisyen']];
+  const links = [['', 'Utama'], ['Pawagam', 'Filem pawagam'], ['Televisyen', 'Televisyen']];
   return `<header class="pnav"><div class="pn-in">
     <button class="pbrand" data-act="pubhome">${TAPIS_MARK(34)}<span><b>Klasifikasi Filem</b><small>Lembaga Penapisan Filem Malaysia</small></span><span class="lsep2"></span><img src="${LOGO_LIGHT}" alt="Logo LPF"></button>
     <nav class="pn-links" aria-label="Kategori">${links.map(([k, t]) => `<button data-act="pubplat" data-p="${k}" class="${!ui.pubFilm && ui.pub.p === k && !ui.pub.q && !ui.pub.r ? 'on' : ''}">${t}</button>`).join('')}<a href="#panduan">Panduan</a><a href="#sahkan">Sahkan sijil</a></nav>
@@ -37,7 +37,7 @@ function pHero(list) {
   return `<section class="phero" aria-roledescription="karusel">${slides.map((f, i) => { const b = backdrop(f); const wide = hasWide(f); return `<div class="hs ${i === n ? 'on' : ''}" data-hs="${i}">
       <div class="hbg ${wide ? '' : 'blur'}">${b ? `<img src="${b}" alt="">` : `<div style="${posterFb(f.title)};position:absolute;inset:0"></div>`}</div><div class="hscrim"></div>
       <div class="hc"><div class="hl"><span class="hk">${i === 0 ? 'Baru diklasifikasi' : 'Pilihan minggu ini'} · ${f.platform}</span><h1>${esc(f.title)}</h1>
-        <div class="hm">${badge(f.decision.rating, 46, true)}<span>${f.year}</span><span>${f.genre}</span><span>${runtime(f.min)}</span><span>${f.lang}</span></div>
+        <div class="hm">${badge(f.decision.rating, 46, true)}<span class="ndesc">${esc(descLine(f))}</span><span>${f.year}</span><span>${f.genre}</span><span>${runtime(f.min)}</span><span>${f.lang}</span></div>
         <p>${esc(f.synopsis)}</p>
         <div class="hadv">${f.decision.advice.length ? f.decision.advice.map(a => `<span>${a} · ${advLevel(f, a)[0].toLowerCase()}</span>`).join('') : '<span>Tiada nasihat pengguna</span>'}</div>
         <div class="hbtns"><button class="btn btn-w btn-lg" data-act="pubfilm" data-id="${f.id}">Butiran klasifikasi ${I.arrow}</button><button class="btn btn-gl btn-lg" data-act="pubverify" data-c="${f.cert}">${I.shield}Sahkan sijil</button></div></div>
@@ -50,19 +50,21 @@ function pGuide() {
   const ex = { U: 'Tiada atau sangat sedikit unsur yang membimbangkan.', P12: 'Unsur ringan seperti aksi kartun, bahasa kasar ringan atau suasana menakutkan sekejap.', '13': 'Keganasan sederhana tanpa darah berlebihan, bahasa kesat terhad, tema matang.', '16': 'Keganasan dengan darah, bahasa kesat berulang, unsur dadah atau seram yang kuat.', '18': 'Keganasan grafik, tema dewasa yang berat atau kandungan yang kuat secara berterusan.' };
   return `<section class="pguide" id="panduan"><div class="prh"><h2>Panduan klasifikasi</h2><span>Apa maksud setiap label</span></div>
     <div class="pg5">${RATINGS.map(r => `<div class="pgc" style="--rc:${RCOL[r]}">${badge(r, 58)}<b>${who[r]}</b><p>${ex[r]}</p><div class="ageb"><i style="left:${AGE[r] / 18 * 100}%"></i></div><small class="agel"><span>0</span><span>12</span><span>18+</span></small></div>`).join('')}</div>
-    <div class="padv"><b>Nasihat pengguna</b><span>Setiap judul disertakan nasihat kandungan dan tahapnya (ringan, sederhana, kuat):</span><div>${CATS.map(c => `<span class="ac"><i style="background:${c.c}"></i>${c.adv}</span>`).join('')}</div></div></section>`;
+    <div class="padv"><b>Nasihat pengguna (deskriptor)</b><span>Setiap judul dipaparkan seperti «18 · keganasan · bahasa kesat», dengan tahap ringan, sederhana atau kuat:</span><div>${CATS.map(c => `<span class="ac"><i style="background:${c.c}"></i>${c.adv}</span>`).join('')}</div></div></section>`;
 }
 function pVerify() {
   const v = ui.verify; let res = '';
-  if (v && v.done) { const f = S.films.find(x => x.cert && x.cert.toLowerCase() === v.q.trim().toLowerCase() && x.status === 'Diluluskan');
-    res = f ? `<div class="vres ok"><span class="vi">${I.check}</span><div style="flex:1;min-width:0"><b>Sijil sah</b><span>${esc(f.title)} · ${f.decision.rating} · diputuskan ${fmtDate(f.decision.at)} · ${esc(f.dist)}</span></div>${badge(f.decision.rating, 44, true)}<button class="btn btn-sm btn-w" data-act="pubfilm" data-id="${f.id}">Lihat</button></div>`
-      : `<div class="vres bad"><span class="vi">${I.x}</span><div><b>Sijil tidak ditemui</b><span>Semak nombor atau laporkan salinan palsu kepada LPF.</span></div></div>`; }
-  return `<section class="pverify" id="sahkan"><div><span class="hk">Untuk pawagam, peruncit & orang awam</span><h2>Sahkan sijil klasifikasi</h2><p>Imbas kod QR pada sijil atau masukkan nombor sijil untuk memastikan klasifikasi adalah sah dan terkini.</p></div>
-    <div class="vbox"><div class="vin"><input id="vq" data-verify="1" placeholder="cth. LPF/K/2026/02188" value="${esc(v ? v.q : '')}"><button class="btn btn-pri" data-act="pubverifygo">Sahkan</button></div>${res}<small class="muted2">Cuba: ${pubFilms().slice(0, 2).map(f => `<button class="lnk" data-act="pubverify" data-c="${f.cert}">${f.cert}</button>`).join(' · ')}</small></div></section>`;
+  if (v && v.done) { const q = v.q.trim().toLowerCase(); const pb = S.pb.find(p => p.code.toLowerCase() === q); const f = pb ? film(pb.film) : S.films.find(x => x.cert && x.cert.toLowerCase() === q && x.status === 'Diluluskan');
+    res = pb && f ? `<div class="vres ok"><span class="vi">${I.check}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>Perakuan B sah · pawagam berlesen</b><span>${esc(f.title)} · ${esc(descLine(f))}</span><span>${esc(cinemaName(pb.chain, pb.idx))} · sah hingga ${fmtDate(addDays(pb.at, 180))}</span><span style="opacity:.8">${esc(f.synopsis)}</span></div>${badge(f.decision.rating, 44, true)}<button class="btn btn-sm btn-w" data-act="pubfilm" data-id="${f.id}">Lihat</button></div>`
+      : f ? `<div class="vres ok"><span class="vi">${I.check}</span><div style="flex:1;min-width:0"><b>Perakuan A sah</b><span>${esc(f.title)} · ${esc(descLine(f))} · diputuskan ${fmtDate(f.decision.at)} · ${esc(f.dist)}</span></div>${badge(f.decision.rating, 44, true)}<button class="btn btn-sm btn-w" data-act="pubfilm" data-id="${f.id}">Lihat</button></div>`
+      : `<div class="vres bad"><span class="vi">${I.x}</span><div><b>Perakuan tidak ditemui</b><span>Semak kod atau laporkan tayangan tanpa perakuan kepada LPF.</span></div></div>`; }
+  const ex = [S.pb[0] && S.pb[0].code, ...pubFilms().slice(0, 1).map(f => f.cert)].filter(Boolean);
+  return `<section class="pverify" id="sahkan"><div><span class="hk">Untuk penonton, pawagam & peruncit</span><h2>Imbas QR Perakuan B atau sahkan Perakuan A</h2><p>Imbas kod QR di pawagam atau masukkan kod perakuan untuk melihat klasifikasi, deskriptor, sinopsis dan sama ada pawagam itu dilesenkan menayangkan filem ini.</p></div>
+    <div class="vbox"><div class="vin"><input id="vq" data-verify="1" placeholder="cth. PB-2026-04100 atau LPF/K/2026/02188" value="${esc(v ? v.q : '')}"><button class="btn btn-pri" data-act="pubverifygo">Sahkan</button></div>${res}<small class="muted2">Cuba: ${ex.map(c => `<button class="lnk" data-act="pubverify" data-c="${c}">${c}</button>`).join(' · ')}</small></div></section>`;
 }
 function pFooter() {
-  return `<footer class="pfoot"><div class="pf-in"><div>${TAPIS_MARK(28)}<b>Klasifikasi Filem Malaysia</b><p>Rekod rasmi klasifikasi oleh Lembaga Penapisan Filem, Kementerian Dalam Negeri. Prototaip konsep: semua tajuk, syarikat dan angka adalah rekaan.</p></div>
-    <div><b>Untuk industri</b><a href="#masuk">Portal Pengedar</a><a href="#sahkan">Pengesahan sijil</a><button class="lnk" data-act="pubapi">API klasifikasi terbuka</button></div>
+  return `<footer class="pfoot"><div class="pf-in"><div>${TAPIS_MARK(28)}<b>Klasifikasi Filem Malaysia</b><p>Rekod rasmi klasifikasi oleh Lembaga Penapisan Filem, Kementerian Dalam Negeri. Prototaip konsep: semua tajuk, syarikat dan angka adalah rekaan.</p><span class="mp-pill">Dibangunkan oleh ${mpLogo(20)}</span></div>
+    <div><b>Untuk industri</b><a href="#masuk">Portal Pengedar</a><a href="#sahkan">Pengesahan Perakuan A &amp; B</a><button class="lnk" data-act="pubapi">API klasifikasi terbuka</button></div>
     <div><b>Bantuan</b><a href="#panduan">Panduan klasifikasi</a><button class="lnk" data-act="pubreport">Lapor kandungan</button><span>Hotline 03-0000 0000 (contoh)</span></div></div></footer>`;
 }
 function viewAwamPage() {
@@ -78,7 +80,6 @@ function viewAwamPage() {
     <div class="pfilter">${pRates()}<span class="pcount">${list.length} judul dalam rekod awam · dikemas kini serta-merta</span></div>
     ${pRow('Baru diklasifikasi', list.slice(0, 10), 'Keputusan LPF terkini')}
     ${pRow('Di pawagam', list.filter(f => f.platform === 'Pawagam'), 'Sedang dan akan ditayangkan')}
-    ${pRow('Platform penstriman', list.filter(f => f.platform === 'Penstriman'), 'Termasuk audit klasifikasi kendiri OTT')}
     ${pRow('Untuk seisi keluarga', list.filter(f => ['U', 'P12'].includes(f.decision.rating)), 'Klasifikasi U dan P12')}
     ${pRow('Televisyen', list.filter(f => f.platform === 'Televisyen'))}
     ${pGuide()}${pVerify()}</main>${pFooter()}`;
@@ -96,11 +97,15 @@ function pDetail(f) {
         <p class="syn">${esc(f.synopsis)}</p>
         <div class="hbtns"><button class="btn btn-w" data-act="cert" data-id="${f.id}">${I.doc}Lihat sijil digital</button><button class="btn btn-gl" data-act="pubreport">Lapor kandungan</button></div></div></div></div></section>
   <main class="pmain"><div class="pd-cols">
-    <div class="pcard2"><h2>Nasihat pengguna</h2>${d.advice.length ? `<div class="advl">${d.advice.map(a => { const [t, n] = advLevel(f, a); const c = ADV_CAT[a]; return `<div class="adr"><span class="an"><i style="background:${c ? c.c : '#8EC5FF'}"></i>${a}</span><span class="lv">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}" style="--c:${c ? c.c : '#8EC5FF'}"></i>`).join('')}</span><b>${t}</b></div>`; }).join('')}</div>` : '<p class="muted2">Tiada nasihat pengguna bagi judul ini.</p>'}
+    <div class="pcard2"><h2>Nasihat pengguna</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Deskriptor kandungan yang menerangkan mengapa filem ini diberi klasifikasi ${d.rating}, serta tahapnya.</p>${d.advice.length ? `<div class="advl">${d.advice.map(a => { const [t, n] = advLevel(f, a); const c = ADV_CAT[a]; return `<div class="adr"><span class="an"><i style="background:${c ? c.c : '#D8B4FE'}"></i>${a}</span><span class="lv">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}" style="--c:${c ? c.c : '#D8B4FE'}"></i>`).join('')}</span><b>${t}</b></div>`; }).join('')}</div>` : '<p class="muted2">Tiada nasihat pengguna bagi judul ini.</p>'}
       <h3 style="margin-top:22px">Kesesuaian umur</h3><div class="agebar">${[0, 6, 12, 13, 16, 18].map(a => `<span class="${a >= AGE[d.rating] || (d.rating === 'P12' && a < 12) ? 'ok' : ''} ${d.rating === 'P12' && a < 12 ? 'pg' : ''}">${a === 18 ? '18+' : a}</span>`).join('')}</div>
       <p class="muted2" style="font-size:12.5px">${d.rating === 'P12' ? 'Kanak-kanak bawah 12 tahun boleh menonton dengan bimbingan ibu bapa.' : d.rating === 'U' ? 'Sesuai untuk semua peringkat umur.' : `Tidak sesuai untuk penonton bawah ${AGE[d.rating]} tahun.`}</p></div>
     <div class="pcard2"><h2>Rekod klasifikasi rasmi</h2><div class="vrow">${qr(f.cert, 96)}<div><span class="okchip">${I.check}Sijil sah</span><b class="mono">${f.cert}</b><small>Diputuskan ${fmtDate(d.at)} · Lembaga Penapisan Filem</small></div></div>
-      <dl class="pdl"><dt>Tarikh tayangan</dt><dd>${fmtDate(relDate(f))}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>Bahasa</dt><dd>${f.lang}${f.lang !== 'Bahasa Melayu' ? ' · sari kata BM' : ''}</dd><dt>Durasi diluluskan</dt><dd>${f.min} minit</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd></dl></div>
+      <dl class="pdl"><dt>Tarikh tayangan</dt><dd>${fmtDate(relDate(f))}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>Bahasa</dt><dd>${f.lang}${f.lang !== 'Bahasa Melayu' ? ' · sari kata BM' : ''}</dd><dt>Durasi diluluskan</dt><dd>${f.min} minit</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd></dl>${pLoc(f)}</div>
+    <div class="pcard2"><h2>Pendapat anda</h2><p class="muted2" style="margin:0 0 10px;font-size:13px">Pendapat dihantar kepada LPF dan tidak dipaparkan secara awam. Ia dimasukkan dalam pemantauan sentimen dalaman.</p>
+      <div class="popts">${[['sesuai', 'Klasifikasi sesuai'], ['ketat', 'Terlalu ketat'], ['longgar', 'Terlalu longgar']].map(([k, n]) => `<button class="${ui.pubOp === k ? 'on' : ''}" data-act="pubopk" data-v="${k}">${n}</button>`).join('')}</div>
+      <label class="sr" for="pubopt">Komen</label><textarea class="inp" id="pubopt" placeholder="Komen ringkas (pilihan)" style="min-height:60px;margin-top:10px"></textarea>
+      <button class="btn btn-w btn-sm" style="margin-top:10px" data-act="pubop" data-id="${f.id}">Hantar pendapat</button></div>
   </div>${pRow('Judul serupa', sim)}</main>`;
 }
 let heroTimer = null;
