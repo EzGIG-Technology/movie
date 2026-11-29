@@ -1,5 +1,5 @@
 // ---------- constants ----------
-const LS_KEY = 'tapis-demo-v4';
+const LS_KEY = 'tapis-demo-v5';
 const OFFICER = 'Pn. Aisyah Rahman';
 const DIST = 'Studio Cahaya Timur Sdn Bhd';
 const RATE = 5;            // kadar contoh RM / minit (demo sahaja)

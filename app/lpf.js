@@ -224,7 +224,7 @@ function adDetail(a) {
     </tbody></table></div></div>`;
   const dl = st => st === 'ada' ? 'Dilampirkan · disemak AI (tarikh sah dan nama syarikat sepadan)' : st === 'tiada' ? 'Tidak dilampirkan' : st === 'perlu' ? 'Diperlukan kerana AI mengesan unsur keagamaan' : st === 'diminta' ? 'Diminta daripada pemohon · SLA dijeda' : st === 'menunggu' ? 'Menunggu keputusan filem berkaitan' : 'Tidak berkaitan';
   const docs = `<div class="card"><div class="card-h"><h2>${I.doc}Dokumen sokongan</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">${Object.entries(a.docs).map(([k, st]) => `<div class="mini-row"><span class="ki">${I.doc}</span><span style="flex:1;min-width:0"><b>${DOCS[k]}</b><small>${dl(st)}</small></span>${st === 'ada' ? `<span class="chip st-Diluluskan">${I.check}Ada</span>` : (st === 'tiada' || st === 'perlu') && a.status === 'Menunggu Semakan' ? `<button class="btn btn-sm" data-act="adreq" data-id="${a.id}" data-k="${k}">Minta</button>` : `<span class="chip">${st === 'diminta' ? 'Diminta' : st === 'menunggu' ? 'Menunggu' : st === 'tiada' ? 'Tiada' : st === 'perlu' ? 'Perlu' : 'T/B'}</span>`}</div>`).join('')}</div></div>`;
-  return head + `<div class="adcols"><div class="col"><div class="card"><div class="card-h"><h2>${I.screen}${a.mtype === 'iklan' ? 'Pemain iklan' : 'Pratonton bahan'}</h2><span class="muted" style="font-size:12px">Klik nombor untuk ${a.mtype === 'iklan' ? 'main dari saat itu' : 'menyorot kawasan'}</span></div><div class="card-b"><div class="adf-wrap">${adFrame(a, sel)}</div></div></div>${tbl}</div><div class="col">${docs}${adDecCard(a)}</div></div>`;
+  return head + `<div class="adcols"><div class="col"><div class="card"><div class="card-h"><h2>${I.screen}${a.mtype === 'iklan' ? 'Pemain iklan' : 'Pratonton bahan'}</h2><span class="muted" style="font-size:12px">Klik nombor untuk ${a.mtype === 'iklan' ? 'main dari saat itu' : 'menyorot kawasan'}</span></div><div class="card-b"><div class="adf-wrap">${adFrame(a, sel)}</div></div></div>${tbl}</div><div class="col">${docs}${adClearCard(a)}${adDecCard(a)}</div></div>`;
 }
 const ADK = [['lulus', 'Lulus'], ['pinda', 'Lulus dengan pindaan'], ['tolak', 'Tidak lulus'], ['jakim', 'Rujuk JAKIM']];
 const ADKN = Object.fromEntries(ADK);
@@ -563,25 +563,25 @@ const NEWA = {
       if (p.kind === 'jakim') { a.status = 'Menunggu Semakan'; a.docs.jakim = 'diminta'; delete a.pending; addLog(CHAIR, `Meluluskan rujukan JAKIM bagi «${a.title}»; SLA dijeda`); save(); render(); return toast(`Rujukan JAKIM bagi «${esc(a.title)}» diluluskan. Agensi dijemput.`); }
       a.decision = Object.assign({}, p, { chairBy: CHAIR, chairAt: now }); delete a.pending; a.status = p.kind === 'tolak' ? 'Ditolak' : 'Diluluskan';
       if (a.status === 'Diluluskan') a.cert = `LPF/I/${new Date().getFullYear()}/${String(S.seq.cert++).padStart(5, '0')}`;
-      addLog(CHAIR, `Meluluskan laporan «${a.title}»${a.cert ? '; no. kelulusan ' + a.cert : ''}`); save(); render(); return toast(`Laporan «${esc(a.title)}» diluluskan${a.cert ? '. No. kelulusan ' + a.cert : ''}.`);
+      addLog(CHAIR, `Meluluskan laporan «${a.title}»${a.cert ? '; no. kelulusan ' + a.cert : ''}`); save(); render(); return toast(`Laporan «${esc(a.title)}» diluluskan${a.cert ? '. No. kelulusan ' + a.cert : ''}.`, 'Lihat rekod bahan', () => adRecord(a.id));
     }
     const f = film(t.dataset.id); const p = f.pending; p.chairBy = CHAIR; p.chairAt = now;
-    if (p.kind === 'tolak') { f.decision = Object.assign({}, p); delete f.pending; f.status = 'Ditolak'; if (f.appeal) f.appeal.status = 'Rayuan ditolak'; addLog(CHAIR, `Memuktamadkan keputusan tidak lulus «${f.title}» (Kod ${p.code})`); save(); render(); return toast(`Keputusan tidak lulus «${esc(f.title)}» dimuktamadkan. Pemohon dimaklumkan.`); }
-    if (balanceFee(f) <= 0) { finalizeFilm(f, now); save(); render(); return toast(`«${esc(f.title)}» diluluskan. Perakuan A ${f.cert} dijana.`); }
+    if (p.kind === 'tolak') { f.decision = Object.assign({}, p); delete f.pending; f.status = 'Ditolak'; if (f.appeal) f.appeal.status = 'Rayuan ditolak'; addLog(CHAIR, `Memuktamadkan keputusan tidak lulus «${f.title}» (Kod ${p.code})`); save(); render(); return toast(`Keputusan tidak lulus «${esc(f.title)}» dimuktamadkan. Pemohon dimaklumkan.`, f.dist === DIST ? 'Lihat sebagai pengedar' : null, () => { goTo('pengedar', { dtab: 'serahan', dfilt: 'tolak' }); setTimeout(() => distDetail(f.id), 80); }); }
+    if (balanceFee(f) <= 0) { finalizeFilm(f, now); save(); render(); return toast(`«${esc(f.title)}» diluluskan. Perakuan A ${f.cert} dijana.`, 'Lihat Perakuan A', () => showCert(f.id)); }
     f.status = 'Menunggu Baki'; addLog(CHAIR, `Meluluskan laporan «${f.title}» (${p.rating}); bayaran baki ${rm(balanceFee(f))} diminta daripada pemohon`); save(); render();
     toast(`Laporan «${esc(f.title)}» diluluskan. Pemohon diminta membayar baki ${rm(balanceFee(f))}.`, f.dist === DIST ? 'Lihat sebagai pengedar' : null, () => { ui.dtab = 'ringkasan'; switchRole('pengedar'); });
   },
   chairback: t => {
     const o = t.dataset.k === 'a' ? adById(t.dataset.id) : film(t.dataset.id); o.status = 'Menunggu Semakan'; delete o.pending;
-    addLog(CHAIR, `Mengembalikan laporan «${o.title}» kepada panel untuk perbincangan semula`); save(); render(); toast(`«${esc(o.title)}» dikembalikan kepada panel.`);
+    addLog(CHAIR, `Mengembalikan laporan «${o.title}» kepada panel untuk perbincangan semula`); save(); render(); toast(`«${esc(o.title)}» dikembalikan kepada panel.`, 'Buka sebagai Ketua Panel', () => t.dataset.k === 'a' ? A.adopen({ dataset: { id: o.id } }) : A.openfilm({ dataset: { id: o.id } }));
   },
   secok: t => {
     const f = film(t.dataset.id); const ag = (document.getElementById('ag-' + f.id) || {}).value || 'JAKIM'; const now = new Date().toISOString();
     f.second = Object.assign(f.second || { by: f.assignee || OFFICER, at: f.submitted, reason: f.panel ? f.panel.reason : '' }, { stage: 'agensi', agency: ag, chairAt: now });
     f.panel = { name: 'Semakan kedua · ' + ag, at: addDays(now, 3), by: f.second.by, reason: f.second.reason };
-    addLog(CHAIR, `Meluluskan semakan kedua «${f.title}»; ${ag} dijemput, SLA dijeda`); save(); render(); toast(`${esc(ag)} dijemput untuk semakan kedua «${esc(f.title)}». SLA dijeda.`);
+    addLog(CHAIR, `Meluluskan semakan kedua «${f.title}»; ${ag} dijemput, SLA dijeda`); save(); render(); toast(`${esc(ag)} dijemput untuk semakan kedua «${esc(f.title)}». SLA dijeda.`, 'Rekod pandangan agensi', () => { const e = document.getElementById('vw-' + f.id); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); e.focus(); } });
   },
-  secno: t => { const f = film(t.dataset.id); f.status = 'Menunggu Semakan'; f.second = null; f.panel = null; addLog(CHAIR, `Menolak cadangan semakan kedua «${f.title}»; dikembalikan kepada panel`); save(); render(); toast(`Cadangan ditolak. «${esc(f.title)}» dikembalikan kepada panel.`); },
+  secno: t => { const f = film(t.dataset.id); f.status = 'Menunggu Semakan'; f.second = null; f.panel = null; addLog(CHAIR, `Menolak cadangan semakan kedua «${f.title}»; dikembalikan kepada panel`); save(); render(); toast(`Cadangan ditolak. «${esc(f.title)}» dikembalikan kepada panel.`, 'Buka sebagai Ketua Panel', () => A.openfilm({ dataset: { id: f.id } })); },
   secview: t => {
     const f = film(t.dataset.id); const v = (document.getElementById('vw-' + f.id) || {}).value || ''; const now = new Date().toISOString();
     f.second.view = v.trim() || 'Tiada bantahan.'; f.second.viewAt = now; f.second.stage = 'selesai'; f.status = 'Menunggu Semakan'; f.slaFrom = now; if (!f.assignee) f.assignee = OFFICER;
@@ -602,14 +602,14 @@ const NEWA = {
     const now = new Date().toISOString(); S.seq.pb = S.seq.pb || 4200;
     sel.forEach(i => S.pb.push({ code: `PB-2026-${String(S.seq.pb++).padStart(5, '0')}`, film: f.id, chain: ch, idx: i, at: now }));
     S.payments.push({ at: now, amount: sel.length * 10, mt: 'pb', kind: 'pb' }); ui.pbSel[key] = [];
-    addLog(DIST, `Menjana ${sel.length} Perakuan B bagi «${f.title}» (${CHAINS.find(c => c.k === ch).n})`); save(); render(); toast(`${sel.length} Perakuan B dengan QR unik dijana.`);
+    addLog(DIST, `Menjana ${sel.length} Perakuan B bagi «${f.title}» (${CHAINS.find(c => c.k === ch).n})`); save(); render(); toast(`${sel.length} Perakuan B dengan QR unik dijana.`, 'Sahkan di pawagam', () => goTo('pawagam', {}));
   },
   // penyelaras
   pymt: t => { ui.pyMt = t.dataset.v; render(); },
   pyapprove: () => {
     const mt = ui.pyMt || 'filem'; const { items, plan } = suggest(mt); const un = items.filter(i => i.real && !i.asg);
     un.forEach(i => { const o = i.ad ? adById(i.id) : film(i.id); o.assignee = plan[i.id]; if (i.ad) o.user = false; });
-    addLog(PENYELARAS, `Meluluskan cadangan agihan AI: ${un.length} bahan (${MT[mt].n})`); save(); render(); toast(`${un.length} bahan diagihkan mengikut cadangan AI.`);
+    addLog(PENYELARAS, `Meluluskan cadangan agihan AI: ${un.length} bahan (${MT[mt].n})`); save(); render(); toast(`${un.length} bahan diagihkan mengikut cadangan AI.`, 'Buka sebagai Ketua Panel', () => goTo(mt === 'filem' || mt === 'pita' ? 'pegawai' : 'iklan', mt === 'filem' || mt === 'pita' ? { otab: 'tugasan' } : {}));
   },
   // pengurusan
   investigate: () => { addLog(ROLES.pengurusan.user, 'Membuka siasatan tayangan tidak tersenarai «Gelora Selat» di Bintang Sinema · Ipoh 1'); save(); toast('Kes siasatan PGK-2026-118 dibuka dan dihantar kepada Unit Penguatkuasaan.'); },

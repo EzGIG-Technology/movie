@@ -26,6 +26,7 @@ const IMGS = {json.dumps(imgs)};
 {(d/'pub.js').read_text()}
 {(d/'mgmt.js').read_text()}
 {(d/'lpf.js').read_text()}
+{(d/'intl.js').read_text()}
 {(d/'core.js').read_text()}
 </script>
 '''

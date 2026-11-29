@@ -96,7 +96,7 @@ function viewPegawai() {
   if (ui.otab === 'gilir') return oQueue();
   if (ui.otab === 'filem') return oFilms();
   if (ui.otab === 'arkib') return oArchive();
-  return oBoard();
+  return oBoard() + advOfficerCard();
 }
 function caseRow(f, opts = {}) {
   const act = caseAction(f);

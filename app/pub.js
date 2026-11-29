@@ -64,8 +64,8 @@ function pVerify() {
 }
 function pFooter() {
   return `<footer class="pfoot"><div class="pf-in"><div>${TAPIS_MARK(28)}<b>Klasifikasi Filem Malaysia</b><p>Rekod rasmi klasifikasi oleh Lembaga Penapisan Filem, Kementerian Dalam Negeri. Prototaip konsep: semua tajuk, syarikat dan angka adalah rekaan.</p><span class="mp-pill">Dibangunkan oleh ${mpLogo(20)}</span></div>
-    <div><b>Untuk industri</b><a href="#masuk">Portal Pengedar</a><a href="#sahkan">Pengesahan Perakuan A &amp; B</a><button class="lnk" data-act="pubapi">API klasifikasi terbuka</button></div>
-    <div><b>Bantuan</b><a href="#panduan">Panduan klasifikasi</a><button class="lnk" data-act="pubreport">Lapor kandungan</button><span>Hotline 03-0000 0000 (contoh)</span></div></div></footer>`;
+    <div><b>Untuk industri</b><a href="#masuk">Portal Pengedar</a><a href="#sahkan">Pengesahan Perakuan A &amp; B</a><button class="lnk" data-act="pubapi">API klasifikasi terbuka</button><button class="lnk" data-act="feecalc">Kalkulator fi</button></div>
+    <div><b>Bantuan</b><a href="#panduan">Panduan klasifikasi</a><button class="lnk" data-act="pubreport">Lapor kandungan</button><button class="lnk" data-act="cmptrack">Semak status aduan</button><button class="lnk" data-act="pubguide">Garis panduan &amp; konsultasi</button><span>Hotline 03-0000 0000 (contoh)</span></div></div></footer>`;
 }
 function viewAwamPage() {
   const list = pubFilms();
@@ -95,11 +95,12 @@ function pDetail(f) {
         <div class="hm"><span>${f.year}</span><span>${f.genre}</span><span>${runtime(f.min)}</span><span>${f.lang}</span><span>${esc(f.dist)}</span></div>
         <div class="pd-rate">${badge(d.rating, 92)}<div><b>${RATING_DESC[d.rating]}</b><p>${why}</p>${d.kind === 'potong' ? '<p class="cutnote">Diluluskan dengan potongan. Hanya versi yang disahkan LPF boleh ditayangkan.</p>' : ''}</div></div>
         <p class="syn">${esc(f.synopsis)}</p>
-        <div class="hbtns"><button class="btn btn-w" data-act="cert" data-id="${f.id}">${I.doc}Lihat sijil digital</button><button class="btn btn-gl" data-act="pubreport">Lapor kandungan</button></div></div></div></div></section>
+        <div class="hbtns"><button class="btn btn-w" data-act="cert" data-id="${f.id}">${I.doc}Lihat sijil digital</button><button class="btn btn-gl" data-act="pubreport" data-id="${f.id}">Lapor kandungan</button></div></div></div></div></section>
   <main class="pmain"><div class="pd-cols">
     <div class="pcard2"><h2>Nasihat pengguna</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Deskriptor kandungan yang menerangkan mengapa filem ini diberi klasifikasi ${d.rating}, serta tahapnya.</p>${d.advice.length ? `<div class="advl">${d.advice.map(a => { const [t, n] = advLevel(f, a); const c = ADV_CAT[a]; return `<div class="adr"><span class="an"><i style="background:${c ? c.c : '#D8B4FE'}"></i>${a}</span><span class="lv">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}" style="--c:${c ? c.c : '#D8B4FE'}"></i>`).join('')}</span><b>${t}</b></div>`; }).join('')}</div>` : '<p class="muted2">Tiada nasihat pengguna bagi judul ini.</p>'}
       <h3 style="margin-top:22px">Kesesuaian umur</h3><div class="agebar">${[0, 6, 12, 13, 16, 18].map(a => `<span class="${a >= AGE[d.rating] || (d.rating === 'P12' && a < 12) ? 'ok' : ''} ${d.rating === 'P12' && a < 12 ? 'pg' : ''}">${a === 18 ? '18+' : a}</span>`).join('')}</div>
       <p class="muted2" style="font-size:12.5px">${d.rating === 'P12' ? 'Kanak-kanak bawah 12 tahun boleh menonton dengan bimbingan ibu bapa.' : d.rating === 'U' ? 'Sesuai untuk semua peringkat umur.' : `Tidak sesuai untuk penonton bawah ${AGE[d.rating]} tahun.`}</p></div>
+    ${contentDetail(f)}
     <div class="pcard2"><h2>Rekod klasifikasi rasmi</h2><div class="vrow">${qr(f.cert, 96)}<div><span class="okchip">${I.check}Sijil sah</span><b class="mono">${f.cert}</b><small>Diputuskan ${fmtDate(d.at)} · Lembaga Penapisan Filem</small></div></div>
       <dl class="pdl"><dt>Tarikh tayangan</dt><dd>${fmtDate(relDate(f))}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>Bahasa</dt><dd>${f.lang}${f.lang !== 'Bahasa Melayu' ? ' · sari kata BM' : ''}</dd><dt>Durasi diluluskan</dt><dd>${f.min} minit</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd></dl>${pLoc(f)}</div>
     <div class="pcard2"><h2>Pendapat anda</h2><p class="muted2" style="margin:0 0 10px;font-size:13px">Pendapat dihantar kepada LPF dan tidak dipaparkan secara awam. Ia dimasukkan dalam pemantauan sentimen dalaman.</p>

@@ -119,10 +119,10 @@ function secMediaFlows() {
       <div class="card-b">${flowSteps(k)}${m.note ? `<p class="muted" style="margin:14px 0 0;font-size:12.5px">${esc(m.note)}</p>` : ''}
       <div class="legend" style="margin-top:14px"><span><i style="background:#FFF0E0;border:1px solid #F5C08A"></i>Langkah bayaran</span><span>Digital / video atas permintaan (VOD) tidak termasuk dalam skop LPF.</span></div></div></div>`;
 }
-const EXTABS = [['media', 'Aliran ikut media', 'layers'], ['maklum', 'Maklum balas LPF', 'check'], ['langkah', 'Langkah demi langkah', 'doc'], ['mekanik', 'Mekanik penyelesaian', 'swap'], ['otak', 'Otak AI KDN', 'brain'], ['senibina', 'Seni bina AWS', 'data']];
+const EXTABS = [['media', 'Aliran ikut media', 'layers'], ['maklum', 'Maklum balas LPF', 'check'], ['langkah', 'Langkah demi langkah', 'doc'], ['mekanik', 'Mekanik penyelesaian', 'swap'], ['otak', 'Otak AI KDN', 'brain'], ['senibina', 'Seni bina AWS', 'data'], ['banding', 'Penanda aras antarabangsa', 'globe']];
 function secExplain() {
   const t = EXTABS.some(x => x[0] === ui.exTab) ? ui.exTab : 'media';
-  const body = t === 'maklum' ? secMB() : t === 'media' ? secMediaFlows() : t === 'langkah' ? secProcess(true) : t === 'mekanik' ? secMech() : t === 'otak' ? secBrain() : secArch();
+  const body = t === 'banding' ? secBench() : t === 'maklum' ? secMB() : t === 'media' ? secMediaFlows() : t === 'langkah' ? secProcess(true) : t === 'mekanik' ? secMech() : t === 'otak' ? secBrain() : secArch();
   return `<section class="exsec" id="cara"><div class="sec-h"><div><span class="eyebrow">Cara TAPIS berfungsi</span><h2>Satu sistem untuk setiap aliran LPF</h2><p>Pilih satu paparan. Setiap satu menerangkan bahagian sistem yang berbeza.</p></div></div>
     <div class="tabs-l" role="tablist" aria-label="Cara TAPIS berfungsi">${EXTABS.map(([k, n, ic]) => `<button role="tab" aria-selected="${k === t}" class="${k === t ? 'on' : ''}" data-act="extab" data-v="${k}">${I[ic]}${n}</button>`).join('')}</div>
     <div class="expanel">${body}</div></section>`;
@@ -460,12 +460,13 @@ function mbGo(t) {
 // ---------- render & routing ----------
 const VIEWS = { utama: viewHome, pengedar: viewPengedar, pegawai: viewPegawai, iklan: viewIklan, ahli: viewAhli, penyelaras: viewPenyelaras, pengerusi: viewPengerusi, pengurusan: viewPengurusan, pawagam: viewPawagam, awam: viewAwamPage };
 function render() {
-  if (S && S.films) ensureReview();
+  if (S && S.films) { ensureReview(); ensureIntl(); }
   const app = document.getElementById('app'); document.body.classList.toggle('pubmode', ui.route === 'awam' && !!role());
   if (ui.route === 'masuk' || !role()) { stopHero(); app.innerHTML = viewMasuk(); return; }
-  if (ui.route === 'awam') { app.innerHTML = viewAwamPage(); if (ui.pubFilm) stopHero(); else startHero(); return; }
+  if (ui.route === 'awam') { app.innerHTML = viewAwamPage(); enhance(); if (ui.pubFilm) stopHero(); else startHero(); return; }
   stopHero();
   document.getElementById('app').innerHTML = shell(VIEWS[ui.route]());
+  enhance();
   if (ui.route === 'pegawai') updatePlayer();
 }
 function route() {
@@ -511,7 +512,7 @@ const A = {
     S.films.push(f); S.payments.push({ at: f.submitted, amount: fee(f), min: f.min, platform: f.platform, express: f.express, precheck: f.precheck });
     addLog(DIST, `Serahan baharu ${id} «${f.title}»; bayaran ${rm(fee(f))} diterima melalui ${w.pay}`);
     save(); ui.wizDone = id; ui.wizStep = 5; ui.wizErr = ''; render(); window.scrollTo(0, 0);
-    toast(`Serahan ${id} diterima. Bayaran ${rm(fee(f))} disahkan.`);
+    toast(`Serahan ${id} diterima. Bayaran ${rm(fee(f))} disahkan.`, 'Jejak status', () => distDetail(id));
     setTimeout(() => { if (f.status === 'Diserahkan') { startAI(id); safeRender(); } }, 2200);
   },
   wreset: () => { ui.wiz = newWiz(); ui.wizStep = 1; render(); },
@@ -555,7 +556,7 @@ const A = {
   openfilm: t => { closeModal(); ui.otab = 'semak'; selectFilm(t.dataset.id, false); if (!role().mods.includes('pegawai')) { switchRole('pegawai', 'pegawai'); return; } if (ui.route !== 'pegawai') location.hash = 'pegawai'; else render(); window.scrollTo(0, 0); },
   take: t => { const f = film(t.dataset.id); f.assignee = OFFICER; addLog(OFFICER, `Mengambil tugasan «${f.title}»`); save(); render(); toast(`«${esc(f.title)}» ditambah kepada tugasan anda.`, 'Semak', () => A.openfilm({ dataset: { id: f.id } })); },
   rec: t => recordModal(t.dataset.id),
-  assign: t => { const f = film(t.dataset.id); const sel = document.querySelector(`[data-asgsel="${f.id}"]`); f.assignee = sel ? sel.value : OFFICER; addLog(ROLES.pengurusan.user, `Mengagihkan «${f.title}» kepada ${f.assignee}`); save(); render(); toast(`«${esc(f.title)}» diagihkan kepada ${esc(f.assignee)}.`); },
+  assign: t => { const f = film(t.dataset.id); const sel = document.querySelector(`[data-asgsel="${f.id}"]`); f.assignee = sel ? sel.value : OFFICER; addLog(ROLES.pengurusan.user, `Mengagihkan «${f.title}» kepada ${f.assignee}`); save(); render(); toast(`«${esc(f.title)}» diagihkan kepada ${esc(f.assignee)}.`, f.assignee === OFFICER ? 'Buka tugasan' : 'Lihat beban kerja', () => f.assignee === OFFICER ? A.openfilm({ dataset: { id: f.id } }) : officerModal(f.assignee)); },
   dkind: t => { ui.dec[ui.sel].kind = t.dataset.v; ui.decErr = ''; render(); },
   cutflag: t => { const d = ui.dec[ui.sel]; const id = t.dataset.fid; if (d.cuts.includes(id)) d.cuts = d.cuts.filter(x => x !== id); else { d.cuts.push(id); if (d.kind === 'lulus') d.kind = 'potong'; } render(); },
   decide: () => {
@@ -570,7 +571,7 @@ const A = {
         f.status = 'Pindaan Diminta'; f.assignee = f.assignee || OFFICER;
         f.request = { by: OFFICER, at: now, rating: d.rating, due: addDays(now, 14), note: d.note || `Filem boleh diluluskan sebagai ${d.rating} selepas potongan berikut.`, cuts, advice: [...d.advice] };
         addLog(who, `Meminta pindaan bagi «${f.title}»: ${cuts.length} potongan untuk kelulusan ${d.rating}`);
-        return done(`Permintaan ${cuts.length} potongan dihantar kepada ${esc(f.dist)}.`);
+        return done(`Permintaan ${cuts.length} potongan dihantar kepada ${esc(f.dist)}.`, f.dist === DIST ? 'Lihat sebagai pengedar' : null, () => { goTo('pengedar', { dtab: 'serahan' }); setTimeout(() => distDetail(f.id), 80); });
       }
       if (d.kind === 'potong' && f.request.cuts.some((c, i) => !d.cutok[i])) return fail('Sahkan setiap potongan dalam versi disunting sebelum meluluskan.');
       f.status = 'Kelulusan Pengerusi';
@@ -595,11 +596,11 @@ const A = {
   dfilt: t => { ui.dfilt = t.dataset.v; render(); },
   dview: t => distDetail(t.dataset.id),
   dpay: t => { ui.paying = false; payModal(t.dataset.id); },
-  dpayok: t => { const f = film(t.dataset.id); ui.paying = true; payModal(f.id); setTimeout(() => { ui.paying = false; f.status = 'Diserahkan'; f.submitted = new Date().toISOString(); f.user = true; S.payments.push({ at: f.submitted, amount: firstFee(f), mt: mtypeOf(f), kind: 'pertama' }); addLog(DIST, `Bayaran pertama ${rm(firstFee(f))} bagi «${f.title}» diterima melalui FPX`); save(); closeModal(); render(); toast(`Bayaran pertama diterima. Resit ${receiptNo(f)} dijana.`); setTimeout(() => { if (f.status === 'Diserahkan') { startAI(f.id); safeRender(); } }, 1800); }, 1300); },
+  dpayok: t => { const f = film(t.dataset.id); ui.paying = true; payModal(f.id); setTimeout(() => { ui.paying = false; f.status = 'Diserahkan'; f.submitted = new Date().toISOString(); f.user = true; S.payments.push({ at: f.submitted, amount: firstFee(f), mt: mtypeOf(f), kind: 'pertama' }); addLog(DIST, `Bayaran pertama ${rm(firstFee(f))} bagi «${f.title}» diterima melalui FPX`); save(); closeModal(); render(); toast(`Bayaran pertama diterima. Resit ${receiptNo(f)} dijana. Pra-saringan AI bermula.`, 'Jejak status', () => distDetail(f.id)); setTimeout(() => { if (f.status === 'Diserahkan') { startAI(f.id); safeRender(); } }, 1800); }, 1300); },
   ddraft: t => { const f = film(t.dataset.id); ui.wiz = Object.assign(newWiz(), { title: f.title, type: f.type, genre: f.genre, lang: f.lang, min: String(f.min), platform: f.platform, synopsis: f.synopsis, draftId: f.id }); ui.wizStep = 2; ui.wizErr = ''; A.dtab({ dataset: { v: 'baru' } }); },
-  dresub: t => { const f = film(t.dataset.id); ui.resub = f.id; distDetail(f.id); let p = 0; const iv = setInterval(() => { p = Math.min(100, p + 7 + Math.random() * 9); const b = document.getElementById('rsbar'); if (b) b.style.width = p + '%'; if (p >= 100) { clearInterval(iv); ui.resub = null; f.resubmitted = true; f.resubmittedAt = new Date().toISOString(); f.status = 'Menunggu Semakan'; addLog(DIST, `Versi disunting «${f.title}» dimuat naik (${f.request.cuts.length} potongan)`); save(); distDetail(f.id); render(); toast('Versi disunting diterima. Panel LPF akan mengesahkan potongan.'); } }, 120); },
+  dresub: t => { const f = film(t.dataset.id); ui.resub = f.id; distDetail(f.id); let p = 0; const iv = setInterval(() => { p = Math.min(100, p + 7 + Math.random() * 9); const b = document.getElementById('rsbar'); if (b) b.style.width = p + '%'; if (p >= 100) { clearInterval(iv); ui.resub = null; f.resubmitted = true; f.resubmittedAt = new Date().toISOString(); f.status = 'Menunggu Semakan'; addLog(DIST, `Versi disunting «${f.title}» dimuat naik (${f.request.cuts.length} potongan)`); save(); distDetail(f.id); render(); toast('Versi disunting diterima. Panel LPF akan mengesahkan potongan.', 'Lihat sebagai Ketua Panel', () => A.openfilm({ dataset: { id: f.id } })); } }, 120); },
   dappeal: t => appealModal(t.dataset.id),
-  dappealsend: t => { const f = film(t.dataset.id); const g = (document.getElementById('apg') || {}).value || ''; const now = new Date().toISOString(); f.status = 'Rayuan'; f.appeal = { at: now, hearing: addDays(now, 10), grounds: g.trim() || 'Tidak bersetuju dengan keputusan.', status: 'Menunggu Jawatankuasa Rayuan' }; addLog(DIST, `Rayuan difailkan bagi «${f.title}»`); save(); closeModal(); render(); toast(`Rayuan bagi «${esc(f.title)}» diterima. Pendengaran ${fmtDate(f.appeal.hearing)}.`); },
+  dappealsend: t => { const f = film(t.dataset.id); const g = (document.getElementById('apg') || {}).value || ''; const now = new Date().toISOString(); f.status = 'Rayuan'; f.appeal = { at: now, hearing: addDays(now, 10), grounds: g.trim() || 'Tidak bersetuju dengan keputusan.', status: 'Menunggu Jawatankuasa Rayuan' }; addLog(DIST, `Rayuan difailkan bagi «${f.title}»`); save(); closeModal(); render(); toast(`Rayuan bagi «${esc(f.title)}» diterima. Pendengaran ${fmtDate(f.appeal.hearing)}.`, 'Lihat sebagai Ketua Panel', () => { f.assignee = f.assignee || OFFICER; A.openfilm({ dataset: { id: f.id } }); }); },
   dpdf: () => toast('Muat turun disimulasikan dalam prototaip.'),
   dreceipt: t => { const f = film(t.dataset.id); openModal(`Resit ${receiptNo(f)}`, `<div class="sum tnum" style="max-width:460px"><span class="muted">Diterima daripada</span><b>${esc(f.dist)}</b><span class="muted">Untuk</span><b>Fi penapisan ${esc(f.title)} (${f.id}) · ${f.status === 'Diluluskan' ? 'pertama + baki' : 'bayaran pertama'}</b><span class="muted">Tarikh</span><b>${fmtDate(f.submitted)} · ${fmtTime(f.submitted)}</b><span class="muted">Kaedah</span><b>FPX</b><span class="tot">Jumlah</span><b class="tot">${rm(f.status === 'Diluluskan' ? totalFee(f) : firstFee(f))}</b></div><p class="muted" style="font-size:12px;margin:14px 0 0">Contoh resit dalam prototaip. Bukan dokumen rasmi.</p>`); },  cert: t => showCert(t.dataset.id),
   close: () => closeModal(),
@@ -608,7 +609,7 @@ const A = {
   doreset: () => { Object.keys(jobs).forEach(k => { clearInterval(jobs[k]); delete jobs[k]; }); stopPlay(); const keep = S.role; S = seed(); S.role = keep; ui.dec = {}; ui.sel = null; ui.wiz = newWiz(); ui.wizStep = 1; ui.dtab = 'ringkasan'; ui.pub = { q: '', r: '', p: '' }; ui.pubFilm = null; ui.verify = null; ui.adDec = {}; ui.adSel = null; ui.clip = null; ui.pbSel = {}; ui.pyOv = {}; Object.keys(adJobs).forEach(k => { clearInterval(adJobs[k]); delete adJobs[k]; }); save(); closeModal(); render(); toast('Data demo telah diset semula.'); },
   mtq: t => { ui.mtq = t.dataset.v; render(); },
 };
-Object.assign(A, NEWA);
+Object.assign(A, NEWA, INTA);
 (function () {
   const wrap = (k, fn) => { const o = A[k]; A[k] = (t, e) => fn(o, t, e); };
   wrap('seekflag', (o, t, e) => { o(t, e); const f = film(ui.sel); if (!f) return; const x = f.ai.flags.find(z => z.id === t.dataset.fid); if (x) act(f, 'main', `Memainkan klip penanda ${CAT[x.cat].n} ${tc(x.s)}–${tc(x.e)}`, sceneAt(f, x.s).i, true); });
@@ -630,7 +631,7 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { const t = e.target; if (t && t.dataset && t.dataset.fid) ui.fopen[t.dataset.fid] = t.open; }, true);
 document.addEventListener('input', e => {
   const t = e.target;
-  if (extInput(t)) return;
+  if (extInput(t) || intlInput(t)) return;
   if (t.dataset.w && t.type !== 'radio' && t.type !== 'checkbox' && t.tagName !== 'SELECT') ui.wiz[t.dataset.w] = t.value;
   if (t.dataset.bind && ui.sel && ui.dec[ui.sel]) ui.dec[ui.sel][t.dataset.bind] = t.value;
   if (t.dataset.pub === 'q') { ui.pub.q = t.value; ui.pubFilm = null; const pos = t.selectionStart; render(); const n = document.getElementById('pubq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
@@ -638,7 +639,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (extChange(t)) return;
+  if (extChange(t) || intlInput(t)) return;
   if (t.id === 'wfile' && t.files && t.files[0]) { const fl = t.files[0]; startUpload(fl.name, fl.size > 1e9 ? (fl.size / 1e9).toFixed(1) + ' GB' : (fl.size / 1e6).toFixed(1) + ' MB'); return; }
   if (t.dataset.w) {
     const k = t.dataset.w;
@@ -658,7 +659,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('modalRoot').innerHTML) closeModal();
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[role="button"][data-act]')) { e.preventDefault(); const fn = A[e.target.dataset.act]; if (fn) fn(e.target, e); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[role="button"][data-act], [role="link"][data-act]:not(a), tr[data-act], .kpi[data-act]')) { e.preventDefault(); const fn = A[e.target.dataset.act]; if (fn) fn(e.target, e); }
   if (e.key === 'Enter' && e.target.id === 'vq') A.pubverifygo();
   if (e.key === 'Enter' && e.target.id === 'gsearch') { ui.pub = { q: e.target.value, r: '', p: '' }; if (location.hash === '#awam') render(); else location.hash = 'awam'; }
 });

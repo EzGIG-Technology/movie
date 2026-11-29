@@ -18,7 +18,8 @@ const { chromium } = require('playwright');
   console.log('studio film', await ev(() => film(ui.sel).title));
   // cut two flags and request edit
   await ev(() => A.openfilm({ dataset: { id: 'LPF-2026-0148' } })); await p.waitForTimeout(300);
-  const cuts = await p.$$('[data-act="cutflag"]'); await cuts[0].click(); await (await p.$$('[data-act="cutflag"]'))[1].click();
+  // v12 moved the full flag table into a collapsed section; mark two cuts the way its buttons do
+  await ev(() => film(ui.sel).ai.flags.slice(0, 2).forEach(x => A.cutflag({ dataset: { fid: x.id } }))); await p.waitForTimeout(200);
   await p.locator('.dkinds').scrollIntoViewIfNeeded(); await shot('o-decide-cut');
   await p.click('[data-act="decide"]'); await p.waitForTimeout(400);
   console.log('after decide', await ev(() => S.films.filter(f => f.request && f.request.by === OFFICER).map(f => f.title + ':' + f.status).join(', ')));
@@ -26,7 +27,7 @@ const { chromium } = require('playwright');
   await p.click('[data-act="dkind"][data-v="tolak"]'); await p.click('[data-act="decide"]'); await p.waitForTimeout(200);
   console.log('err shown', await ev(() => ui.decErr));
   await p.fill('#why', 'Ujian penolakan.'); await p.click('[data-act="decide"]'); await p.waitForTimeout(300);
-  console.log('rejected', await ev(() => S.films.filter(f => f.decision && f.decision.reason === 'Ujian penolakan.').map(f => f.title + ':' + f.status).join()));
+  console.log('rejected (to Pengerusi)', await ev(() => S.films.filter(f => f.pending && f.pending.reason === 'Ujian penolakan.').map(f => f.title + ':' + f.status).join()));
   // distributor
   await ev(() => switchRole('pengedar', 'pengedar')); await p.waitForTimeout(500); await shot('d-home', true);
   await p.click('[data-act="dtab"][data-v="serahan"]'); await shot('d-subs', true);
@@ -39,10 +40,25 @@ const { chromium } = require('playwright');
   await p.click('[data-act="dtab"][data-v="profil"]'); await shot('d-prof');
   await ev(() => A.ddraft({ dataset: { id: 'LPF-2026-0160' } })); await shot('d-draft');
   // officer verifies resubmission
+  // background AI scans re-render the page when they finish; let them settle first so later steps are not raced
+  await p.waitForFunction(() => !Object.keys(jobs).length && !Object.keys(adJobs).length, null, { timeout: 20000 });
   await ev(() => switchRole('pegawai', 'pegawai')); await ev(() => A.openfilm({ dataset: { id: 'LPF-2026-0145' } })); await p.waitForTimeout(400);
-  await p.locator('.dkinds').scrollIntoViewIfNeeded(); await shot('o-verify');
+  await ev(() => { const e = document.querySelector('.dkinds'); if (e) e.scrollIntoView({ block: 'center' }); }); await shot('o-verify');
   await p.$$eval('[data-cutok]', els => els.forEach(e => e.click())); await p.click('[data-act="decide"]'); await p.waitForTimeout(300);
-  console.log('verified', await ev(() => film('LPF-2026-0145').status + ' ' + (film('LPF-2026-0145').decision || {}).kind));
+  console.log('verified', await ev(() => film('LPF-2026-0145').status + ' ' + (film('LPF-2026-0145').pending || film('LPF-2026-0145').decision || {}).kind));
+  // v13: breadcrumb, KPI links, advice round trip, complaint tracking, fee calculator, benchmark, journey map
+  const v13 = {};
+  await ev(() => { ui.otab = 'semak'; render(); }); await p.click('.crumbs button[data-k="crumb"]'); v13.crumb = await ev(() => ui.otab);
+  await ev(() => { ui.otab = 'tugasan'; render(); }); await p.click('.kpi[data-act="go"]'); await p.waitForTimeout(200); v13.kpi = await ev(() => ui.route + '/' + ui.otab);
+  await ev(() => switchRole('pengedar', 'pengedar')); await ev(() => A.dtab({ dataset: { v: 'nasihat' } })); await p.click('[data-act="saset"][data-k="ganas"][data-v="3"]'); v13.selfRating = await ev(() => saResult().rating);
+  await p.click('[data-act="advsend"]'); await p.waitForTimeout(200); const advId = await ev(() => S.adv[0].id);
+  await ev(() => switchRole('pegawai', 'pegawai')); await ev(() => { ui.otab = 'tugasan'; render(); }); await p.click(`[data-act="advreply"][data-id="${advId}"]`); v13.advice = await p.evaluate(id => S.adv.find(q => q.id === id).status, advId);
+  await ev(() => switchRole('awam', 'awam')); await p.waitForTimeout(300); await ev(() => A.pubreport({ dataset: {} })); await p.fill('#rp2', 'Ujian aduan'); await p.click('[data-act="pubreportsend"]'); const ref = await ev(() => S.complaints[0].ref);
+  await ev(() => switchRole('pengurusan', 'pengurusan')); await p.waitForTimeout(300); await p.click(`[data-act="cmpview"][data-ref="${ref}"]`); await p.click('[data-act="cmpstep"][data-v="siasat"]'); v13.complaint = await p.evaluate(r => S.complaints.find(c => c.ref === r).status, ref); await ev(() => closeModal());
+  await ev(() => A.feecalc({ dataset: {} })); await p.fill('#fcd', '120'); v13.fee = await ev(() => document.querySelector('.fcsum .tot + b').textContent); await ev(() => closeModal());
+  await ev(() => { location.hash = 'utama'; route(); A.extab({ dataset: { v: 'banding' } }); }); await p.waitForTimeout(200); v13.benchRows = await ev(() => document.querySelectorAll('.btbl tbody tr').length); await shot('v13-bench');
+  await p.click('[data-act="journey"][data-i="6"]'); await p.waitForTimeout(300); v13.journey = await ev(() => ui.route);
+  console.log('v13', JSON.stringify(v13));
   // management
   await ev(() => switchRole('pengurusan', 'pengurusan')); await p.waitForTimeout(500); await shot('m-dash', true);
   // public
@@ -55,9 +71,9 @@ const { chromium } = require('playwright');
   m.on('pageerror', e => errs.push('m: ' + e.message)); await m.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   await m.goto('file://' + process.cwd() + '/index.html'); await m.waitForTimeout(300);
   const widths = {};
-  for (const [r, h, extra] of [['pegawai', 'pegawai', ''], ['pegawai', 'pegawai', 'gilir'], ['pegawai', 'pegawai', 'semak'], ['pengedar', 'pengedar', ''], ['pengurusan', 'pengurusan', ''], ['awam', 'awam', '']]) {
-    await m.evaluate(([r, h, x]) => { S.role = r; if (x) ui.otab = x; location.hash = h; route(); }, [r, h, extra]); await m.waitForTimeout(400);
-    widths[r + extra] = await m.evaluate(() => document.documentElement.scrollWidth);
+  for (const [r, h, extra] of [['pegawai', 'pegawai', ''], ['pegawai', 'pegawai', 'gilir'], ['pegawai', 'pegawai', 'semak'], ['pegawai', 'pegawai', 'filem'], ['pegawai', 'iklan', ''], ['pengedar', 'pengedar', ''], ['pengedar', 'pengedar', 'nasihat'], ['pengedar', 'pengedar', 'bayaran'], ['pengedar', 'utama', 'banding'], ['penyelaras', 'penyelaras', ''], ['pengerusi', 'pengerusi', ''], ['pengurusan', 'pengurusan', ''], ['pawagam', 'pawagam', ''], ['ahli', 'ahli', ''], ['awam', 'awam', '']]) {
+    await m.evaluate(([r, h, x]) => { S.role = r; if (x) { if (h === 'pengedar') ui.dtab = x; else if (h === 'utama') ui.exTab = x; else ui.otab = x; } location.hash = h; route(); }, [r, h, extra]); await m.waitForTimeout(400);
+    widths[h + (extra ? '>' + extra : '') + (h !== r ? ' (' + r + ')' : '')] = await m.evaluate(() => document.documentElement.scrollWidth);
   }
   await m.screenshot({ path: 'tests/shots/v9-phone-awam.png' });
   console.log('phone widths', widths);

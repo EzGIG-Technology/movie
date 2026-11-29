@@ -1,5 +1,5 @@
 // ---------- distributor portal ----------
-const DTAB_T = { ringkasan: 'Ringkasan syarikat', serahan: 'Permohonan saya', baru: 'Permohonan baharu', sijil: 'Perakuan A', perakuanb: 'Perakuan B', bayaran: 'Invois & bayaran', profil: 'Profil syarikat' };
+const DTAB_T = { ringkasan: 'Ringkasan syarikat', serahan: 'Permohonan saya', baru: 'Permohonan baharu', nasihat: 'Nasihat awal', sijil: 'Perakuan A', perakuanb: 'Perakuan B', bayaran: 'Invois & bayaran', profil: 'Profil syarikat' };
 function myFilms() { return S.films.filter(f => f.dist === DIST); }
 function needsAction(f) { return ['Draf', 'Menunggu Bayaran', 'Pindaan Diminta', 'Menunggu Baki'].includes(f.status) || (f.status === 'Ditolak' && !f.appeal); }
 function dtabsHTML() {
@@ -21,6 +21,7 @@ function dAction(f) {
 function viewPengedar() {
   const t = ui.dtab;
   if (t === 'baru') return wizard();
+  if (t === 'nasihat') return dAdvice();
   if (t === 'serahan') return dSubs();
   if (t === 'sijil') return dCerts();
   if (t === 'perakuanb') return dPerakuanB();
@@ -50,7 +51,7 @@ function dHome() {
     <div class="card span-12"><div class="card-h"><h2>${I.layers}Status serahan aktif</h2><button class="btn btn-sm btn-ghost" data-act="dtab" data-v="serahan">Semua serahan →</button></div><div class="card-b dlive">${live.map(f => `<button class="dl-row" data-act="dview" data-id="${f.id}">${poster(f, 'pthumb')}<span class="dl-m"><b>${esc(f.title)}</b><small>${f.id} · diserahkan ${fmtDate(f.submitted)} · jangkaan keputusan ${['Pindaan Diminta', 'Rayuan', 'Semakan Kedua'].includes(f.status) ? 'selepas ' + (f.status === 'Rayuan' ? 'pendengaran' : f.status === 'Semakan Kedua' ? 'sesi panel' : 'versi disunting') : fmtDate(dueOf(f))}</small></span>${dTrack(f)}${dChip(f)}</button>`).join('') || '<div class="empty">Tiada serahan aktif.</div>'}</div></div>
   </div>`;
 }
-const DFILT = [['semua', 'Semua', () => true], ['draf', 'Draf & bayaran', f => PRE_ST.includes(f.status)], ['proses', 'Dalam semakan', f => ['Diserahkan', 'Pra-saringan AI', 'Menunggu Semakan', 'Semakan Kedua', 'Kelulusan Pengerusi'].includes(f.status)], ['baki', 'Bayaran baki', f => f.status === 'Menunggu Baki'], ['pindaan', 'Pindaan diminta', f => f.status === 'Pindaan Diminta'], ['rayuan', 'Rayuan', f => f.status === 'Rayuan'], ['lulus', 'Diluluskan', f => f.status === 'Diluluskan'], ['tolak', 'Tidak diluluskan', f => f.status === 'Ditolak']];
+const DFILT = [['semua', 'Semua', () => true], ['draf', 'Draf & bayaran', f => PRE_ST.includes(f.status)], ['proses', 'Dalam semakan', f => ['Diserahkan', 'Pra-saringan AI', 'Menunggu Semakan', 'Semakan Kedua', 'Kelulusan Pengerusi'].includes(f.status)], ['tindakan', 'Perlu tindakan', f => needsAction(f)], ['baki', 'Bayaran baki', f => f.status === 'Menunggu Baki'], ['pindaan', 'Pindaan diminta', f => f.status === 'Pindaan Diminta'], ['rayuan', 'Rayuan', f => f.status === 'Rayuan'], ['lulus', 'Diluluskan', f => f.status === 'Diluluskan'], ['tolak', 'Tidak diluluskan', f => f.status === 'Ditolak']];
 function dSubs() {
   const m = myFilms(); const fk = ui.dfilt || 'semua'; const fn = DFILT.find(x => x[0] === fk)[2];
   const list = m.filter(fn).sort((a, b) => new Date(b.submitted) - new Date(a.submitted));

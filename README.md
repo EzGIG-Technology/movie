@@ -31,9 +31,10 @@ python3 -m http.server 8000 # then open http://localhost:8000
 - `app/dist.js` — distributor portal
 - `app/pub.js` — public site
 - `app/mgmt.js` — extra management cards
+- `app/intl.js` — v13: breadcrumb trail, link layer (`enhance()`, `goTo`, `openAny`), end-to-end journey map, international benchmark, script advice + self-assessment, ad clearance (reference no., timing restriction codes, claim evidence), public complaints with tracking + compliance cases, fee calculator, rating-symbol kit, content detail, guidelines & consultation
 - `app/lpf.js` — LPF feedback features (v4–v12): media types, ad/poster/publicity review, Penyelaras, Pengerusi, panel members, Perakuan B, management additions, wizard
 - `app/arch.js` / `app/mech.js` — interactive architecture and mechanics diagrams
-- `app/core.js` — state (`S`, persisted in localStorage `tapis-demo-v4`), `ui`, routing, actions (`A`), event delegation via `data-act`
+- `app/core.js` — state (`S`, persisted in localStorage `tapis-demo-v5`), `ui`, routing, actions (`A`), event delegation via `data-act`
 - `tests/e2e.js` — Playwright click-through (`npm i playwright && mkdir -p tests/shots && node tests/e2e.js` after building)
 
 ## Placeholders to confirm with LPF

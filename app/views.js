@@ -131,8 +131,8 @@ function shell(content) {
         <div class="nav-r"><span class="mp-chip" title="Dibangunkan oleh Micropay">${mpLogo(18)}</span><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span>
           <button class="uchip" data-act="logout" title="Tukar peranan / log keluar"><span class="av">${R.av}</span><span><b>${esc(R.user)}</b><small>${R.sub} · Tukar peranan</small></span></button></div>
       </nav>
-      <div class="band-hero"><div class="bh-l"><span class="kick"><i></i>${H.kick || ''}</span><h1>${H.title || ''}</h1>${H.desc ? `<p>${H.desc}</p>` : ''}${H.actions ? `<div class="bh-actions">${H.actions}</div>` : ''}${H.extra || ''}</div>
-        ${H.stats ? `<div class="bh-stats">${H.stats.map(s => `<div class="gstat"><b class="tnum">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>` : ''}</div>
+      <div class="band-hero"><div class="bh-l">${crumbsHTML(heroCtx(H.kick))}<h1>${H.title || ''}</h1>${H.desc ? `<p>${H.desc}</p>` : ''}${H.actions ? `<div class="bh-actions">${H.actions}</div>` : ''}${H.extra || ''}</div>
+        ${H.stats ? `<div class="bh-stats">${H.stats.map((s, i) => `<div class="gstat" ${s[2] || statGo(i)}><b class="tnum">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>` : ''}</div>
     </div></header>
   <main class="wrap content">${content}</main>
   <footer class="wrap foot"><span class="foot-l">${mpBy()}<span><b class="bline">Kejelasan dalam setiap bingkai.</b> TAPIS untuk Lembaga Penapisan Filem · Data dihoskan di AWS Region Malaysia · PDPA 2010 · Prototaip konsep, semua data adalah rekaan</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-act="logout">Tukar peranan</button><button class="btn btn-sm btn-ghost" data-act="askreset">Set semula data demo</button></span></footer>`;
@@ -170,7 +170,7 @@ function viewMasuk() {
     <div class="float-badges" aria-hidden="true"><span style="position:absolute;left:10px;top:40px">${badge('U', 64)}</span><span style="position:absolute;left:110px;top:0;animation-delay:-1s">${badge('P12', 58)}</span><span style="position:absolute;left:200px;top:70px">${badge('13', 60)}</span><span style="position:absolute;left:290px;top:10px">${badge('16', 62)}</span><span style="position:absolute;left:150px;top:130px">${badge('18', 58)}</span></div>
     <div class="filmstrip" aria-hidden="true"><div class="fs">${strip}${strip}</div></div>
     <div class="wrap band-in"><nav class="topnav">${logoPill()}<div class="nav-r"><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span><button class="btn btn-gl btn-sm" data-act="gocara">Cara ia berfungsi</button></div></nav>
-      <div class="band-hero"><div class="bh-l"><span class="kick"><i></i>Platform Klasifikasi Filem Nasional</span><h1>Log masuk</h1><p>Pilih portal anda. Setiap satu hanya memaparkan apa yang diperlukan oleh peranan itu.</p></div></div></div></header>
+      <div class="band-hero"><div class="bh-l"><div class="crumbs"><nav aria-label="Laluan halaman"><ol><li><a href="#utama">TAPIS</a></li><li aria-current="page">Log masuk</li></ol></nav><span class="crumb-ctx">Platform Klasifikasi Filem Nasional</span></div><h1>Log masuk</h1><p>Pilih portal anda. Setiap satu hanya memaparkan apa yang diperlukan oleh peranan itu.</p></div></div></div></header>
   <main class="wrap">
     <div class="lg-main">
       <section aria-label="Portal">
@@ -289,6 +289,7 @@ function viewHome() {
     ['awam', 'hero-cinema|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Penonton semak klasifikasi dan deskriptor, dan imbas QR Perakuan B di pawagam.']];
   return `<div class="sec-h" style="margin-top:28px"><div><span class="eyebrow">Modul</span><h2>Lapan ruang kerja, satu sistem</h2><p>Setiap portal hanya memaparkan apa yang diperlukan oleh peranan itu. Data mengalir terus antara portal.</p></div></div>
   <div class="mods">${mods.map(([k, im, ic, t, d]) => { const ok = R.mods.includes(k); return `<a class="card mod" href="${ok ? '#' + k : '#utama'}" ${ok ? '' : 'data-act="needrole" data-r="' + k + '"'}>${modImg(im, ic)}<div class="mb"><span class="t">${t}</span><span class="d">${d}</span><span class="go">${ok ? 'Buka portal →' : 'Log masuk sebagai peranan ini →'}</span></div></a>`; }).join('')}</div>
+  ${journeyCard()}
   ${secExplain()}
   <div class="card" style="margin-top:28px"><div class="card-b pillars" style="padding:22px">
     <div class="pillar"><span class="ic">${I.user}</span><div><b>Panel kekal berkuasa</b><p>AI hanya menanda dan mencadangkan. Panel memutuskan dan Pengerusi meluluskan.</p></div></div>
@@ -534,6 +535,7 @@ function viewPengurusan() {
       </div></div>
       ${mgmtExtra()}
       ${mgmtNew()}
+      ${complaintsCard()}
       <div class="card span-12"><div class="card-h"><h2>Jejak audit terkini</h2><span style="font-size:12px" class="muted">Setiap tindakan direkod</span></div><div class="card-b"><ul class="log">
         ${S.log.slice(0, 10).map(l => { const [ic, bg, fg] = logIc(l.who); return `<li><span class="lic" style="background:${bg};color:${fg}">${I[ic]}</span><time datetime="${l.at}">${fmtDate(l.at).replace(/ \d{4}$/, '')} · ${fmtTime(l.at)}</time><span><b>${esc(l.who)}</b> · ${esc(l.what)}</span></li>`; }).join('')}
       </ul></div></div>
@@ -548,7 +550,7 @@ function showCert(id) {
     <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
       <div style="flex:1 1 300px;min-width:0"><h2 style="font-size:24px;font-weight:800;margin-bottom:14px">${esc(f.title)}</h2>
       <dl><dt>Jenis</dt><dd>${f.type}</dd><dt>Bahasa</dt><dd>${f.lang}</dd><dt>Durasi</dt><dd>${f.min} minit</dd><dt>Jenis bahan</dt><dd>${MT[mtypeOf(f)].n}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd><dt>Tarikh keputusan</dt><dd>${fmtDate(d.at)}</dd><dt>Ketua Panel</dt><dd>${esc(d.by)}</dd><dt>Diluluskan oleh</dt><dd>${esc(d.chairBy || CHAIR)}, Pengerusi</dd><dt>Deskriptor</dt><dd>${d.advice.length ? d.advice.join(', ') : 'Tiada'}</dd></dl></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:14px">${badge(d.rating, 112)}${qr(f.cert, 108)}<span style="font-size:11.5px;text-align:center" class="muted">Imbas untuk sahkan<br>di TAPIS</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px">${badge(d.rating, 112)}${qr(f.cert, 108)}<span style="font-size:11.5px;text-align:center" class="muted">Imbas untuk sahkan<br>di TAPIS</span>${S.role === 'pengedar' && f.dist === DIST ? `<button class="btn btn-sm" data-act="symkit" data-id="${f.id}">${I.doc}Kit simbol</button>` : ''}</div>
     </div>
     <div style="font-size:11.5px;border-top:1px dashed var(--line-2);padding-top:12px" class="muted">Contoh Perakuan A dalam prototaip TAPIS (dibangunkan oleh Micropay). Bukan dokumen rasmi.</div>
   </div>`);
