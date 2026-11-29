@@ -1471,6 +1471,32 @@ tr.rowlink:hover td{background:rgba(109,40,217,.06)!important}
 .cdet p{margin-left:0}
 .cdet .an .nb{margin-right:2px}
 
+/* ---------- v13.1: asset pack ---------- */
+.av.avimg{background:#EDE7FB;padding:0;overflow:hidden}.av.avimg img{width:100%;height:100%;object-fit:cover;display:block}
+.jmap .jt small{display:flex;align-items:center;gap:6px}.jav{width:20px;height:20px;border-radius:50%;flex-shrink:0}
+.vidbox{margin:0;border-radius:var(--r);overflow:hidden;background:#120F35;border:1px solid var(--line);box-shadow:var(--glassShadow);display:flex;flex-direction:column}
+.vidbox video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#120F35}
+.vidbox figcaption{display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#fff;font-size:12.5px}
+.vidbox figcaption b{font-size:13.5px}.vidbox figcaption span{color:var(--ink2)}.vidbox figcaption small{font-size:11px;color:var(--ink3)}
+.vidbox.dark{border-color:rgba(255,255,255,.18)}.vidbox.dark figcaption{background:rgba(255,255,255,.08);color:#fff}.vidbox.dark figcaption span,.vidbox.dark figcaption small{color:rgba(255,255,255,.75)}
+.vidbox.wide{grid-column:1 / -1;max-width:760px;justify-self:center;width:100%;margin-bottom:6px}
+.brain-learn{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:center;margin-top:16px}
+.brain-learn p{margin:0;color:rgba(255,255,255,.82);font-size:13.5px;line-height:1.6;max-width:56ch}
+.guidev{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+.pwwhy{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:900px){.brain-learn,.guidev,.pwwhy{grid-template-columns:minmax(0,1fr)}}
+.mfhd{position:relative;height:150px;overflow:hidden;border-radius:var(--r) var(--r) 0 0}
+.mfhd img{width:100%;height:100%;object-fit:cover;display:block}
+.mfhd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,66,.75),rgba(23,19,66,0) 60%)}
+.mfhd span{position:absolute;left:20px;bottom:16px;z-index:1;color:#fff;font-family:var(--display);font-size:22px;font-weight:700}
+.mtic{width:22px;height:22px;border-radius:6px;object-fit:cover;margin-right:7px;vertical-align:middle}
+.mtimg{width:72px;height:48px;border-radius:9px;object-fit:cover;flex-shrink:0}
+.opt:has(.mtimg){align-items:center}
+.btbl th .flag{display:flex;justify-content:center;margin-bottom:6px}.btbl th.tp .flag{justify-content:flex-start}
+.flag img,.flag svg{width:32px;height:21px;border-radius:3px;box-shadow:0 0 0 1px rgba(23,19,66,.12);object-fit:cover;display:block}
+.mtpick .opt:has(.mtimg){flex-wrap:wrap;align-items:flex-start;padding:10px 12px 12px}
+.mtpick .mtimg{order:-1;flex:1 1 100%;width:100%;height:auto;aspect-ratio:16/9;margin-bottom:2px}
+
 </style>
 <div class="waves" aria-hidden="true"></div>
 <div id="app"></div>
@@ -1479,7 +1505,7 @@ tr.rowlink:hover td{background:rgba(109,40,217,.06)!important}
 <script>
 const LOGO_LIGHT = 'img/lpf-logo.png';
 const LOGO_DARK = 'img/lpf-logo.png';
-const IMGS = {"bayang-01": "img/bayang-01.jpg", "bayang-02": "img/bayang-02.jpg", "cinema-projector": "img/cinema-projector.jpg", "cinema-seats": "img/cinema-seats.jpg", "data-centre": "img/data-centre.jpg", "gelora-01": "img/gelora-01.jpg", "gelora-02": "img/gelora-02.jpg", "hero-cinema": "img/hero-cinema.jpg", "hero-studio": "img/hero-studio.jpg", "kampung-01": "img/kampung-01.jpg", "kampung-02": "img/kampung-02.jpg", "kl-dusk": "img/kl-dusk.jpg", "kodmerah-01": "img/kodmerah-01.jpg", "kodmerah-02": "img/kodmerah-02.jpg", "logo-mydigitalid": "img/logo-mydigitalid.png", "lpf-logo": "img/lpf-logo.png", "micropay": "img/micropay.png", "poster-bayang": "img/poster-bayang.jpg", "poster-cinta": "img/poster-cinta.jpg", "poster-detektif": "img/poster-detektif.jpg", "poster-gelombang": "img/poster-gelombang.jpg", "poster-gelora": "img/poster-gelora.jpg", "poster-hikayat": "img/poster-hikayat.jpg", "poster-jalanpulang": "img/poster-jalanpulang.jpg", "poster-kampung": "img/poster-kampung.jpg", "poster-kodmerah": "img/poster-kodmerah.jpg", "poster-kota": "img/poster-kota.jpg", "poster-lari": "img/poster-lari.jpg", "poster-layang": "img/poster-layang.jpg", "poster-pasarmalam": "img/poster-pasarmalam.jpg", "poster-rimba": "img/poster-rimba.jpg", "poster-senja": "img/poster-senja.jpg", "senja-01": "img/senja-01.jpg", "senja-02": "img/senja-02.jpg", "senja-03": "img/senja-03.jpg", "senja-04": "img/senja-04.jpg", "senja-05": "img/senja-05.jpg", "senja-06": "img/senja-06.jpg", "senja-07": "img/senja-07.jpg", "senja-08": "img/senja-08.jpg", "senja-09": "img/senja-09.jpg"};
+const IMGS = {"av-ahli-panel-1": "img/av-ahli-panel-1.png", "av-ahli-panel-2": "img/av-ahli-panel-2.png", "av-awam": "img/av-awam.png", "av-kdn": "img/av-kdn.png", "av-ketua-panel": "img/av-ketua-panel.png", "av-pengedar": "img/av-pengedar.png", "av-pengerusi": "img/av-pengerusi.png", "av-penyelaras": "img/av-penyelaras.png", "av-ppf": "img/av-ppf.png", "bayang-01": "img/bayang-01.jpg", "bayang-02": "img/bayang-02.jpg", "cinema-projector": "img/cinema-projector.jpg", "cinema-seats": "img/cinema-seats.jpg", "data-centre": "img/data-centre.jpg", "fi-kutipan": "img/fi-kutipan.jpg", "flag-au": "img/flag-au.png", "flag-my": "img/flag-my.png", "flag-uk": "img/flag-uk.png", "gelora-01": "img/gelora-01.jpg", "gelora-02": "img/gelora-02.jpg", "hd-filem": "img/hd-filem.jpg", "hd-iklan": "img/hd-iklan.jpg", "hd-pita": "img/hd-pita.jpg", "hd-poster": "img/hd-poster.jpg", "hd-publisiti": "img/hd-publisiti.jpg", "hero-cinema": "img/hero-cinema.jpg", "hero-studio": "img/hero-studio.jpg", "imbas-iklan": "img/imbas-iklan.jpg", "jimat-masa": "img/jimat-masa.jpg", "kampung-01": "img/kampung-01.jpg", "kampung-02": "img/kampung-02.jpg", "keluarga-pawagam": "img/keluarga-pawagam.jpg", "kl-dusk": "img/kl-dusk.jpg", "kodmerah-01": "img/kodmerah-01.jpg", "kodmerah-02": "img/kodmerah-02.jpg", "lobi-pawagam": "img/lobi-pawagam.jpg", "logo-mydigitalid": "img/logo-mydigitalid.png", "lpf-logo": "img/lpf-logo.png", "micropay": "img/micropay.png", "mt-filem": "img/mt-filem.jpg", "mt-iklan": "img/mt-iklan.jpg", "mt-pita": "img/mt-pita.jpg", "mt-poster": "img/mt-poster.jpg", "mt-publisiti": "img/mt-publisiti.jpg", "nod-ai-filem": "img/nod-ai-filem.jpg", "peti-filem": "img/peti-filem.jpg", "poster-bayang": "img/poster-bayang.jpg", "poster-cinta": "img/poster-cinta.jpg", "poster-detektif": "img/poster-detektif.jpg", "poster-gelombang": "img/poster-gelombang.jpg", "poster-gelora": "img/poster-gelora.jpg", "poster-hikayat": "img/poster-hikayat.jpg", "poster-jalanpulang": "img/poster-jalanpulang.jpg", "poster-kampung": "img/poster-kampung.jpg", "poster-kodmerah": "img/poster-kodmerah.jpg", "poster-kota": "img/poster-kota.jpg", "poster-lari": "img/poster-lari.jpg", "poster-layang": "img/poster-layang.jpg", "poster-pasarmalam": "img/poster-pasarmalam.jpg", "poster-rimba": "img/poster-rimba.jpg", "poster-senja": "img/poster-senja.jpg", "putrajaya": "img/putrajaya.jpg", "rundingan-pakar": "img/rundingan-pakar.jpg", "semakan-ai": "img/semakan-ai.jpg", "senja-01": "img/senja-01.jpg", "senja-02": "img/senja-02.jpg", "senja-03": "img/senja-03.jpg", "senja-04": "img/senja-04.jpg", "senja-05": "img/senja-05.jpg", "senja-06": "img/senja-06.jpg", "senja-07": "img/senja-07.jpg", "senja-08": "img/senja-08.jpg", "senja-09": "img/senja-09.jpg", "vidp-ai-belajar": "img/vidp-ai-belajar.jpg", "vidp-aliran": "img/vidp-aliran.jpg", "vidp-perakuan-b": "img/vidp-perakuan-b.jpg", "vidp-semakan": "img/vidp-semakan.jpg"};
 // ---------- constants ----------
 const LS_KEY = 'tapis-demo-v5';
 const OFFICER = 'Pn. Aisyah Rahman';
@@ -1915,14 +1941,14 @@ function HEAD0() {
   return {};
 }
 function shell(content) {
-  const R = role(); const H = HEAD(); const qn = myTasks().length;
+  const R = role(); const H = HEAD(); const hp = heroPhoto(); if (hp) H.photo = hp; const qn = myTasks().length;
   const nav = NAV.filter(n => R.mods.includes(n[0]));
   return `<header class="band"><div class="band-photo">${H.photo ? `<img src="${H.photo}" alt="">` : ''}</div><div class="band-scrim"></div>
     <div class="wrap band-in">
       <nav class="topnav" aria-label="Utama">${logoPill()}
         <div class="navpills">${nav.map(([k, n, ic]) => `<a href="#${k}" ${ui.route === k ? 'aria-current="page"' : ''}>${I[ic]}${n}${k === 'pegawai' && qn ? `<span class="cnt">${qn}</span>` : ''}</a>`).join('')}</div>
         <div class="nav-r"><span class="mp-chip" title="Dibangunkan oleh Micropay">${mpLogo(18)}</span><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span>
-          <button class="uchip" data-act="logout" title="Tukar peranan / log keluar"><span class="av">${R.av}</span><span><b>${esc(R.user)}</b><small>${R.sub} · Tukar peranan</small></span></button></div>
+          <button class="uchip" data-act="logout" title="Tukar peranan / log keluar">${avHTML(R, S.role)}<span><b>${esc(R.user)}</b><small>${R.sub} · Tukar peranan</small></span></button></div>
       </nav>
       <div class="band-hero"><div class="bh-l">${crumbsHTML(heroCtx(H.kick))}<h1>${H.title || ''}</h1>${H.desc ? `<p>${H.desc}</p>` : ''}${H.actions ? `<div class="bh-actions">${H.actions}</div>` : ''}${H.extra || ''}</div>
         ${H.stats ? `<div class="bh-stats">${H.stats.map((s, i) => `<div class="gstat" ${s[2] || statGo(i)}><b class="tnum">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>` : ''}</div>
@@ -1940,7 +1966,7 @@ function roleOpt(k) {
     <span class="radio">${sel ? I.check : ''}</span></button>`;
 }
 function viewMasuk() {
-  const k = ui.loginRole || 'pegawai'; const R = ROLES[k]; const step = ui.loginStep || 1; const hs = img('cinema-projector');
+  const k = ui.loginRole || 'pegawai'; const R = ROLES[k]; const step = ui.loginStep || 1; const hs = img('lobi-pawagam', 'cinema-projector');
   const strip = Array.from({ length: 28 }, (_, i) => `<span style="${posterFb('s' + (i % 14))}"></span>`).join('');
   let panel;
   if (k === 'awam') panel = `<div class="lg-ph"><span class="ic">${I.globe}</span><span><small>${R.eyebrow}</small><b>${R.name}</b></span></div>
@@ -1994,7 +2020,8 @@ function secProcess(bare) {
   ];
   return `${bare ? `<p class="exlead">Contoh filem pawagam: Studio Cahaya Timur memohon «Senja di Pelabuhan». Setiap langkah berlaku dalam TAPIS dan direkod dalam jejak audit.</p>` : ''}<div class="sec-h" ${bare ? 'hidden' : ''}><div><span class="eyebrow">Cara ia berfungsi · aliran LPF</span><h2>Dari permohonan hingga Perakuan A &amp; B</h2><p>Contoh: Studio Cahaya Timur memohon «Senja di Pelabuhan». Setiap langkah di bawah berlaku dalam TAPIS dan direkod dalam jejak audit.</p></div></div>
   <div class="proc proc8">
-    ${steps.map(([ic, t, d, mini], i) => `<div class="pstep" style="--i:${i}"><span class="pic">${I[ic]}<span class="num">${i + 1}</span></span><b>${t}</b><p>${d}</p>${mini}</div>`).join('')}</div>`;
+    ${bare ? vidCard('aliran', 'Aliran TAPIS dalam 40 saat', 'Lapan langkah, lima saat setiap satu', 'wide') : ''}
+  ${steps.map(([ic, t, d, mini], i) => `<div class="pstep" style="--i:${i}"><span class="pic">${I[ic]}<span class="num">${i + 1}</span></span><b>${t}</b><p>${d}</p>${mini}</div>`).join('')}</div>`;
 }
 function secBrain() {
   const ins = [['Bingkai video', 'Syot & objek'], ['Audio & dialog', 'Transkripsi BM/EN/ZH/TA'], ['Sari kata & teks', 'Teks pada skrin'], ['Metadata permohonan', 'Jenis media, genre, durasi']];
@@ -2057,6 +2084,7 @@ function secBrain() {
   return `<section class="brainsec" style="margin-top:40px"><div class="brain-in">
     <div class="brain-head"><div><span class="eyebrow" style="color:#D8B4FE">Otak AI KDN</span><h2>Bagaimana AI membaca setiap filem</h2><p>Setiap filem dipecahkan kepada adegan. Bingkai, audio, dialog dan teks dianalisis serentak, dan setiap adegan diberi skor 0–100 bagi 8 kategori. Skor tertinggi menentukan cadangan klasifikasi; panel LPF membuat keputusan muktamad dan maklum balas mereka (sah / tidak sah bersama sebab) melatih semula model.</p></div></div>
     <div class="brain-svg">${svg}</div>
+    <div class="brain-learn">${vidCard('ai-belajar', 'AI belajar daripada keputusan panel', 'Keputusan panel → data latihan → model dikemas kini', 'dark')}<p>Setiap kali panel mengesahkan atau menolak penanda AI beserta sebab, keputusan itu menjadi data latihan yang disahkan. Model setempat dilatih semula secara berkala dan hanya dikemas kini selepas lulus ujian ketepatan.</p></div>
     <div class="brain-steps">
       <div><span class="n">01 · PECAHAN ADEGAN</span><b>Filem dipecah kepada adegan</b><small>Pengesanan potongan syot dan perubahan lokasi.</small></div>
       <div><span class="n">02 · ANALISIS MULTIMODAL</span><b>Visual, audio & teks serentak</b><small>Objek, tindakan, ucapan, muzik dan sari kata.</small></div>
@@ -2072,14 +2100,14 @@ function secBrain() {
 function viewHome() {
   const modImg = (k, ic) => { const u = img(...k.split('|')); return `<div class="ph-img">${u ? `<img src="${u}" alt="" loading="lazy">` : `<div class="pfb" style="${posterFb(k)}"></div>`}<span class="mi">${I[ic]}</span></div>`; };
   const R = role();
-  const mods = [['pengedar', 'gelora-01|cinema-seats', 'upload', 'Portal Pengedar', 'Pemilik hak dan pengedar memohon untuk filem, pita, iklan, poster dan bahan publisiti; bayar pertama & baki; Perakuan A & B.'],
-    ['iklan', 'hero-studio|cinema-seats', 'ai', 'AI Semakan Iklan & Publisiti', 'Dakwaan superlatif, logo halal, susunan logo dan perkara JAKIM disemak AI dalam beberapa saat.'],
-    ['pegawai', 'senja-07|cinema-projector', 'screen', 'Stesen Ketua Panel', 'Klik penanda untuk main klip, sahkan dengan sebab, konsensus panel dan laporan tapisan.'],
-    ['penyelaras', 'cinema-projector', 'layers', 'Ruang Penyelaras', 'Cadangan agihan AI mingguan ikut jam tontonan, SLA dan ketersediaan; jadual tayangan.'],
-    ['pengerusi', 'data-centre', 'cert', 'Peti Kelulusan Pengerusi', 'Luluskan laporan tapisan dan semakan kedua bersama JAKIM, PDRM atau MCMC.'],
-    ['pengurusan', 'hero-studio|data-centre', 'chart', 'Papan Pemuka Pengurusan', 'Tunggakan, ketepatan AI, kutipan, pemantauan Perakuan B dan sentimen awam (dalaman).'],
-    ['pawagam', 'cinema-seats|hero-cinema', 'screen', 'Portal Pawagam', 'Konsep untuk perbincangan: sahkan Perakuan B sebelum tayangan dan lapor sesi; LPF memantau secara masa nyata.'],
-    ['awam', 'hero-cinema|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Penonton semak klasifikasi dan deskriptor, dan imbas QR Perakuan B di pawagam.']];
+  const mods = [['pengedar', 'peti-filem|gelora-01', 'upload', 'Portal Pengedar', 'Pemilik hak dan pengedar memohon untuk filem, pita, iklan, poster dan bahan publisiti; bayar pertama & baki; Perakuan A & B.'],
+    ['iklan', 'imbas-iklan|hero-studio', 'ai', 'AI Semakan Iklan & Publisiti', 'Dakwaan superlatif, logo halal, susunan logo dan perkara JAKIM disemak AI dalam beberapa saat.'],
+    ['pegawai', 'semakan-ai|senja-07', 'screen', 'Stesen Ketua Panel', 'Klik penanda untuk main klip, sahkan dengan sebab, konsensus panel dan laporan tapisan.'],
+    ['penyelaras', 'hd-filem|cinema-projector', 'layers', 'Ruang Penyelaras', 'Cadangan agihan AI mingguan ikut jam tontonan, SLA dan ketersediaan; jadual tayangan.'],
+    ['pengerusi', 'rundingan-pakar|data-centre', 'cert', 'Peti Kelulusan Pengerusi', 'Luluskan laporan tapisan dan semakan kedua bersama JAKIM, PDRM atau MCMC.'],
+    ['pengurusan', 'putrajaya|data-centre', 'chart', 'Papan Pemuka Pengurusan', 'Tunggakan, ketepatan AI, kutipan, pemantauan Perakuan B dan sentimen awam (dalaman).'],
+    ['pawagam', 'lobi-pawagam|cinema-seats', 'screen', 'Portal Pawagam', 'Konsep untuk perbincangan: sahkan Perakuan B sebelum tayangan dan lapor sesi; LPF memantau secara masa nyata.'],
+    ['awam', 'keluarga-pawagam|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Penonton semak klasifikasi dan deskriptor, dan imbas QR Perakuan B di pawagam.']];
   return `<div class="sec-h" style="margin-top:28px"><div><span class="eyebrow">Modul</span><h2>Lapan ruang kerja, satu sistem</h2><p>Setiap portal hanya memaparkan apa yang diperlukan oleh peranan itu. Data mengalir terus antara portal.</p></div></div>
   <div class="mods">${mods.map(([k, im, ic, t, d]) => { const ok = R.mods.includes(k); return `<a class="card mod" href="${ok ? '#' + k : '#utama'}" ${ok ? '' : 'data-act="needrole" data-r="' + k + '"'}>${modImg(im, ic)}<div class="mb"><span class="t">${t}</span><span class="d">${d}</span><span class="go">${ok ? 'Buka portal →' : 'Log masuk sebagai peranan ini →'}</span></div></a>`; }).join('')}</div>
   ${journeyCard()}
@@ -2162,7 +2190,7 @@ function studioView() {
   if (!ui.sel || !film(ui.sel)) { const pick = q.find(f => f.ai.done) || q[0]; if (pick) selectFilm(pick.id, false); else ui.sel = null; }
   const f = ui.sel ? film(ui.sel) : null;
   if (f && f.ai.done && !ui.dec[f.id]) ui.dec[f.id] = newDec(f);
-  const guide = ui.guide ? `<div class="card full"><div class="card-h"><h2>${I.help}Panduan Stesen Kerja · cara menggunakan setiap kawalan</h2><button class="btn btn-sm" data-act="guide">Sembunyikan</button></div><div class="card-b"><div class="guide">${GUIDE.map((s, i) => `<div><span class="gnum">${i + 1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join('')}</div></div></div>` : '';
+  const guide = ui.guide ? `<div class="card full"><div class="card-h"><h2>${I.help}Panduan Stesen Kerja · cara menggunakan setiap kawalan</h2><button class="btn btn-sm" data-act="guide">Sembunyikan</button></div><div class="card-b guidev">${vidCard('semakan', 'Semakan berbantu AI dalam 18 saat', 'Penanda muncul, adegan dipilih, panel mengesahkan, rekod dikemas kini')}<div class="guide">${GUIDE.map((s, i) => `<div><span class="gnum">${i + 1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join('')}</div></div></div>` : '';
   const qHTML = studioBar(f);
   if (!f) return `<div class="studio">${guide}${qHTML}<div class="card full empty">Tiada filem dipilih. Pilih kes daripada baris gilir.</div></div>`;
   const fh = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><div class="fhead"><div style="min-width:0"><span class="eyebrow">${f.id} · ${MT[mtypeOf(f)].n} · ${f.type} · ${f.genre}</span><h1>${esc(f.title)}</h1><div class="meta2">${f.lang} · ${f.min} minit · ${f.platform} · ${esc(f.dist)}</div></div>
@@ -3944,7 +3972,7 @@ function wizard() {
   const fm = { min: +w.min || 0, mtype: mt };
   let inner = '';
   if (st === 1) inner = `<div class="card"><div class="card-h"><h2>Maklumat bahan</h2><span class="chip">${MT[mt].n} · SLA ~${MT[mt].sla} hari (contoh)</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:16px">
-    <div><div class="lbl" style="margin-bottom:8px">Jenis bahan</div><div class="mtpick">${Object.entries(MT).map(([k, m]) => `<label class="opt"><input type="radio" name="mt" data-w="mtype" value="${k}" ${mt === k ? 'checked' : ''}><span><b>${m.n}</b><br><span class="muted" style="font-size:12px">Bayaran pertama ${rm(m.first)} · SLA ~${m.sla} hari</span></span></label>`).join('')}</div></div>
+    <div><div class="lbl" style="margin-bottom:8px">Jenis bahan</div><div class="mtpick">${Object.entries(MT).map(([k, m]) => `<label class="opt"><input type="radio" name="mt" data-w="mtype" value="${k}" ${mt === k ? 'checked' : ''}>${img('mt-' + k) ? `<img class="mtimg" src="${img('mt-' + k)}" alt="">` : ''}<span><b>${m.n}</b><br><span class="muted" style="font-size:12px">Bayaran pertama ${rm(m.first)} · SLA ~${m.sla} hari</span></span></label>`).join('')}</div></div>
     <div class="grid2"><div class="field"><label for="w-title">${isAd ? 'Tajuk bahan' : 'Tajuk'}</label><input class="inp" id="w-title" data-w="title" value="${esc(w.title)}"></div>
       ${isAd ? (mt === 'iklan' ? `<div class="field"><label for="w-adsub">Saluran iklan</label>${sel('adsub', ['Iklan pita TV', 'Iklan filem pawagam'])}</div><div class="field"><label for="w-sec">Durasi (saat)</label><input class="inp tnum" id="w-sec" data-w="sec" inputmode="numeric" value="${esc(w.sec)}"></div>`
         : `<div class="field"><label for="w-relfilm">Filem berkaitan (jika ada)</label><input class="inp" id="w-relfilm" data-w="relfilm" value="${esc(w.relfilm)}" placeholder="Contoh: Laut Bercerita"></div>`)
@@ -4217,7 +4245,7 @@ function journeyCount(i) {
 }
 function journeyCard() {
   return `<section class="journey" id="perjalanan"><div class="sec-h" style="margin-top:28px"><div><span class="eyebrow">Perjalanan pengguna</span><h2>Ikuti satu permohonan dari mula hingga akhir</h2><p>Setiap langkah membuka skrin sebenar dalam peranan yang betul, dengan contoh kes yang berada di peringkat itu. Selepas setiap tindakan, TAPIS menunjukkan langkah seterusnya.</p></div></div>
-  <ol class="jmap">${JOURNEY.map(([ic, who, t, d], i) => { const c = journeyCount(i); return `<li><button data-act="journey" data-i="${i}"><span class="jn">${i + 1}</span><span class="ji">${I[ic] || I.doc}</span><span class="jt"><small>${who}</small><b>${t}</b><span>${d}</span></span>${c != null ? `<span class="jc tnum" title="Item pada peringkat ini sekarang">${c}</span>` : ''}<span class="jgo">Buka ${I.arrow}</span></button></li>`; }).join('')}</ol></section>`;
+  <ol class="jmap">${JOURNEY.map(([ic, who, t, d], i) => { const c = journeyCount(i); return `<li><button data-act="journey" data-i="${i}"><span class="jn">${i + 1}</span><span class="ji">${I[ic] || I.doc}</span><span class="jt"><small>${JOURNEY_AV[who] && img(JOURNEY_AV[who]) ? `<img class="jav" src="${img(JOURNEY_AV[who])}" alt="">` : ''}${who}</small><b>${t}</b><span>${d}</span></span>${c != null ? `<span class="jc tnum" title="Item pada peringkat ini sekarang">${c}</span>` : ''}<span class="jgo">Buka ${I.arrow}</span></button></li>`; }).join('')}</ol></section>`;
 }
 
 // ---------- state for the new features ----------
@@ -4416,7 +4444,7 @@ function guideModal() {
 }
 
 // ---------- international benchmark ----------
-const BENCH_SYS = [['BBFC', 'UK · filem & video'], ['Clearcast', 'UK · iklan TV'], ['Classification Board', 'Australia'], ['Kijkwijzer', 'Belanda'], ['TAPIS', 'Malaysia · LPF']];
+const BENCH_SYS = [['BBFC', 'UK · filem & video', 'uk'], ['Clearcast', 'UK · iklan TV', 'uk'], ['Classification Board', 'Australia', 'au'], ['Kijkwijzer', 'Belanda', 'nl'], ['TAPIS', 'Malaysia · LPF', 'my']];
 // marks: 1 = documented core feature, 0.5 = partial / limited, 0 = not documented in this summary. TAPIS: 'ada' | 'baru' | 'pelan' | 'lebih'
 const BENCH = [
   ['Permohonan, muat naik & bayaran dalam talian', [1, 1, 1, 1], 'ada', ['pengedar', { dtab: 'baru' }]],
@@ -4447,7 +4475,7 @@ function secBench() {
   return `<div class="card bench"><div class="card-h"><h2>${I.globe}TAPIS berbanding sistem klasifikasi terkemuka dunia</h2><span class="muted" style="font-size:12px">Ringkasan umum daripada maklumat awam, untuk perbincangan</span></div>
     <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
       <div class="kmini bk"><span><b class="tnum">${n('ada')}</b><small>sudah ada dalam TAPIS</small></span><span><b class="tnum">${n('baru')}</b><small>jurang ditutup dalam versi ini</small></span><span><b class="tnum">${n('lebih')}</b><small>di mana TAPIS mendahului</small></span><span><b class="tnum">${n('pelan')}</b><small>dalam pelan seterusnya</small></span></div>
-      <div class="tbl-box"><table class="tbl btbl"><thead><tr><th>Keupayaan</th>${BENCH_SYS.map(([s, d]) => `<th class="${s === 'TAPIS' ? 'tp' : ''}"><b>${s}</b><small>${d}</small></th>`).join('')}</tr></thead><tbody>
+      <div class="tbl-box"><table class="tbl btbl"><thead><tr><th>Keupayaan</th>${BENCH_SYS.map(([s, d, c]) => `<th class="${s === 'TAPIS' ? 'tp' : ''}">${flagHTML(c)}<b>${s}</b><small>${d}</small></th>`).join('')}</tr></thead><tbody>
       ${BENCH.map(([cap, m, st, go]) => `<tr><td><b>${cap}</b></td>${m.map(v => `<td style="text-align:center">${mk(v)}</td>`).join('')}<td class="tp"><span class="chip ${BST[st][1]}">${BST[st][0]}</span>${go ? ` <button class="btn btn-sm btn-ghost" data-cap="${esc(cap)}" ${typeof go === 'string' ? `data-act="${go.slice(1)}"` : `data-act="go" data-r="${go[0]}" data-ui='${esc(JSON.stringify(go[1]))}'`}>Buka ${I.arrow}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
       <div class="bcols"><div><b>Di mana TAPIS mendahului</b><p>Pra-saringan AI setiap adegan, Perakuan B digital untuk setiap pawagam, kelulusan berlapis panel–Pengerusi–agensi, dan hos dalam negara. Sistem lain bergantung pada pemeriksa manusia atau alat industri tanpa skor adegan.</p></div>
         <div><b>Jurang yang ditutup dalam versi ini</b><p>Nasihat awal skrip (BBFC), soal selidik kendiri (Kijkwijzer, alat Australia), nombor rujukan, kod sekatan dan bukti tuntutan iklan (Clearcast), kalkulator fi, kit simbol, aduan berjejak dan konsultasi garis panduan.</p></div>
@@ -4533,6 +4561,32 @@ function intlInput(t) {
   if (t.dataset.trc) { const a = adById(t.dataset.trc); const set = new Set(a.clear.codes); t.checked ? set.add(t.value) : set.delete(t.value); a.clear.codes = Object.keys(TRC).filter(k => set.has(k)); save(); return true; }
   return false;
 }
+
+// ---------- v13.1: TAPIS v3.1 asset pack (photos, media headers, avatars, flags, motion loops) ----------
+// AI-generated visualisations from the deck pack; illustrative only, not real deployments or LPF personnel.
+function heroPhoto() {
+  const r = ui.route; const k = {
+    utama: 'nod-ai-filem', pegawai: ui.otab === 'tugasan' ? 'jimat-masa' : 'semakan-ai', iklan: 'imbas-iklan', pengurusan: 'putrajaya',
+    pengerusi: 'rundingan-pakar', pawagam: 'keluarga-pawagam', penyelaras: 'hd-' + (ui.pyMt || 'filem'),
+    pengedar: ui.dtab === 'bayaran' ? 'fi-kutipan' : ui.dtab === 'baru' ? 'peti-filem' : 'lobi-pawagam',
+  }[r];
+  return k ? img(k) : null;
+}
+Object.entries({ pengedar: 'peti-filem', pegawai: 'semakan-ai', penyelaras: 'hd-filem', pengerusi: 'rundingan-pakar', pengurusan: 'putrajaya', pawagam: 'lobi-pawagam', awam: 'keluarga-pawagam' })
+  .forEach(([k, p]) => { if (ROLES[k] && img(p)) ROLES[k].photo = p; });
+const ROLE_AV = { pengedar: 'av-pengedar', pegawai: 'av-ketua-panel', ahli: 'av-ahli-panel-1', penyelaras: 'av-penyelaras', pengerusi: 'av-pengerusi', pengurusan: 'av-kdn', awam: 'av-awam' };
+function avHTML(R, k) {
+  const key = k === 'penyelaras' && (ui.pyMt || 'filem') === 'pita' ? 'av-ppf' : ROLE_AV[k]; const u = key && img(key);
+  return `<span class="av ${u ? 'avimg' : ''}">${u ? `<img src="${u}" alt="">` : R.av}</span>`;
+}
+const JOURNEY_AV = { 'Pengedar': 'av-pengedar', 'Penyelaras': 'av-penyelaras', 'Ketua Panel': 'av-ketua-panel', 'Pengerusi': 'av-pengerusi', 'Orang awam': 'av-awam', 'KDN & pengurusan': 'av-kdn' };
+const calmMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function vidCard(key, title, sub, cls = '') {
+  const calm = calmMotion();
+  return `<figure class="vidbox ${cls}"><video src="img/vid-${key}.mp4" poster="${img('vidp-' + key) || ''}" ${calm ? 'controls' : 'autoplay loop'} muted playsinline preload="metadata" aria-label="${esc(title)}"></video><figcaption><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}<small>Grafik gerak ilustrasi · data contoh</small></figcaption></figure>`;
+}
+const NL_FLAG = '<svg viewBox="0 0 9 6" width="32" height="21" aria-hidden="true"><rect width="9" height="2" fill="#AE1C28"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#21468B"/></svg>';
+function flagHTML(c) { if (c === 'nl') return `<span class="flag">${NL_FLAG}</span>`; const u = img('flag-' + c); return u ? `<span class="flag"><img src="${u}" alt=""></span>` : ''; }
 
 // ---------- state ----------
 let S;
@@ -4648,8 +4702,8 @@ function flowStrip(k, hi) {
 function secMediaFlows() {
   const k = ui.exMt || 'filem'; const m = MFLOW[k];
   return `<p class="exlead">LPF menapis lima kategori media utama, setiap satu dengan aliran, panel dan bayarannya sendiri, seperti yang diterangkan oleh PPF dan Lembaga pada 26 Nov.</p>
-    <div class="tabs-l sm" role="tablist" aria-label="Jenis media">${Object.entries(MFLOW).map(([kk, mm]) => `<button role="tab" aria-selected="${kk === k}" class="${kk === k ? 'on' : ''}" data-act="exmt" data-v="${kk}">${esc(mm.n)}</button>`).join('')}</div>
-    <div class="card mfcard"><div class="mfmeta">
+    <div class="tabs-l sm" role="tablist" aria-label="Jenis media">${Object.entries(MFLOW).map(([kk, mm]) => `<button role="tab" aria-selected="${kk === k}" class="${kk === k ? 'on' : ''}" data-act="exmt" data-v="${kk}">${img('mt-' + kk) ? `<img class="mtic" src="${img('mt-' + kk)}" alt="">` : ''}${esc(mm.n)}</button>`).join('')}</div>
+    <div class="card mfcard">${img('hd-' + k) ? `<div class="mfhd"><img src="${img('hd-' + k)}" alt=""><span>${esc(m.n)}</span></div>` : ''}<div class="mfmeta">
       <div><small>Pemohon</small><b>${esc(m.who)}</b></div><div><small>Penghantaran</small><b>${esc(m.ch)}</b></div>
       <div><small>Panel</small><b>${esc(m.panel)}</b></div><div><small>SLA (contoh)</small><b>${esc(m.sla)}</b></div><div><small>Fi (contoh)</small><b>${esc(m.fee)}</b></div></div>
       <div class="card-b">${flowSteps(k)}${m.note ? `<p class="muted" style="margin:14px 0 0;font-size:12.5px">${esc(m.note)}</p>` : ''}
@@ -4741,11 +4795,11 @@ function viewPawagam() {
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-pri" data-act="pwreport" ${lic.length ? '' : 'disabled'}>${I.check}Hantar laporan tayangan</button></div></div></div>
     <div class="card span-5"><div class="card-h"><h2>${I.clock}Tayangan dilapor</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">${recent || '<span class="muted">Belum ada laporan.</span>'}</div></div>
-    <div class="card span-12"><div class="card-h"><h2>${I.shield}Mengapa Perakuan B digital</h2></div><div class="card-b pillars">
+    <div class="card span-12"><div class="card-h"><h2>${I.shield}Mengapa Perakuan B digital</h2></div><div class="card-b pwwhy">${vidCard('perakuan-b', 'Perakuan B dalam 8 saat', 'QR pawagam, imbasan penonton dan nasihat awam')}<div class="pillars">
       <div class="pillar"><span class="ic">${I.cert}</span><div><b>Tiada pelekat hilang atau lewat</b><p>Perakuan B dijana serta-merta selepas bayaran; tiada lagi kurier ke setiap pawagam.</p></div></div>
       <div class="pillar"><span class="ic">${I.lock}</span><div><b>Tidak boleh dipindah</b><p>Satu QR untuk setiap pawagam yang disenaraikan oleh pemohon. Imbasan di cawangan lain ditolak.</p></div></div>
       <div class="pillar"><span class="ic">${I.chart}</span><div><b>LPF boleh memantau</b><p>Setiap laporan tayangan dan imbasan masuk ke Papan Pemuka Pengurusan.</p></div></div>
-      <div class="pillar"><span class="ic">${I.globe}</span><div><b>Orang awam boleh semak</b><p>QR yang sama menunjukkan klasifikasi, deskriptor dan sinopsis kepada penonton.</p></div></div></div></div>
+      <div class="pillar"><span class="ic">${I.globe}</span><div><b>Orang awam boleh semak</b><p>QR yang sama menunjukkan klasifikasi, deskriptor dan sinopsis kepada penonton.</p></div></div></div></div></div>
   </div>`;
 }
 const PUBOP_SEED = [['LPF-2026-0141', 'sesuai', 'Babak aksi sesuai untuk 16. Anak remaja saya faham konteksnya.', 1], ['LPF-2026-0127', 'longgar', 'Terlalu banyak darah untuk 18 sekalipun; perlu nasihat yang lebih jelas.', 2], ['LPF-2026-0131', 'sesuai', 'Sesuai untuk keluarga.', 3]];

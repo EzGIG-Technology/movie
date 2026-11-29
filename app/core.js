@@ -112,8 +112,8 @@ function flowStrip(k, hi) {
 function secMediaFlows() {
   const k = ui.exMt || 'filem'; const m = MFLOW[k];
   return `<p class="exlead">LPF menapis lima kategori media utama, setiap satu dengan aliran, panel dan bayarannya sendiri, seperti yang diterangkan oleh PPF dan Lembaga pada 26 Nov.</p>
-    <div class="tabs-l sm" role="tablist" aria-label="Jenis media">${Object.entries(MFLOW).map(([kk, mm]) => `<button role="tab" aria-selected="${kk === k}" class="${kk === k ? 'on' : ''}" data-act="exmt" data-v="${kk}">${esc(mm.n)}</button>`).join('')}</div>
-    <div class="card mfcard"><div class="mfmeta">
+    <div class="tabs-l sm" role="tablist" aria-label="Jenis media">${Object.entries(MFLOW).map(([kk, mm]) => `<button role="tab" aria-selected="${kk === k}" class="${kk === k ? 'on' : ''}" data-act="exmt" data-v="${kk}">${img('mt-' + kk) ? `<img class="mtic" src="${img('mt-' + kk)}" alt="">` : ''}${esc(mm.n)}</button>`).join('')}</div>
+    <div class="card mfcard">${img('hd-' + k) ? `<div class="mfhd"><img src="${img('hd-' + k)}" alt=""><span>${esc(m.n)}</span></div>` : ''}<div class="mfmeta">
       <div><small>Pemohon</small><b>${esc(m.who)}</b></div><div><small>Penghantaran</small><b>${esc(m.ch)}</b></div>
       <div><small>Panel</small><b>${esc(m.panel)}</b></div><div><small>SLA (contoh)</small><b>${esc(m.sla)}</b></div><div><small>Fi (contoh)</small><b>${esc(m.fee)}</b></div></div>
       <div class="card-b">${flowSteps(k)}${m.note ? `<p class="muted" style="margin:14px 0 0;font-size:12.5px">${esc(m.note)}</p>` : ''}
@@ -205,11 +205,11 @@ function viewPawagam() {
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-pri" data-act="pwreport" ${lic.length ? '' : 'disabled'}>${I.check}Hantar laporan tayangan</button></div></div></div>
     <div class="card span-5"><div class="card-h"><h2>${I.clock}Tayangan dilapor</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">${recent || '<span class="muted">Belum ada laporan.</span>'}</div></div>
-    <div class="card span-12"><div class="card-h"><h2>${I.shield}Mengapa Perakuan B digital</h2></div><div class="card-b pillars">
+    <div class="card span-12"><div class="card-h"><h2>${I.shield}Mengapa Perakuan B digital</h2></div><div class="card-b pwwhy">${vidCard('perakuan-b', 'Perakuan B dalam 8 saat', 'QR pawagam, imbasan penonton dan nasihat awam')}<div class="pillars">
       <div class="pillar"><span class="ic">${I.cert}</span><div><b>Tiada pelekat hilang atau lewat</b><p>Perakuan B dijana serta-merta selepas bayaran; tiada lagi kurier ke setiap pawagam.</p></div></div>
       <div class="pillar"><span class="ic">${I.lock}</span><div><b>Tidak boleh dipindah</b><p>Satu QR untuk setiap pawagam yang disenaraikan oleh pemohon. Imbasan di cawangan lain ditolak.</p></div></div>
       <div class="pillar"><span class="ic">${I.chart}</span><div><b>LPF boleh memantau</b><p>Setiap laporan tayangan dan imbasan masuk ke Papan Pemuka Pengurusan.</p></div></div>
-      <div class="pillar"><span class="ic">${I.globe}</span><div><b>Orang awam boleh semak</b><p>QR yang sama menunjukkan klasifikasi, deskriptor dan sinopsis kepada penonton.</p></div></div></div></div>
+      <div class="pillar"><span class="ic">${I.globe}</span><div><b>Orang awam boleh semak</b><p>QR yang sama menunjukkan klasifikasi, deskriptor dan sinopsis kepada penonton.</p></div></div></div></div></div>
   </div>`;
 }
 const PUBOP_SEED = [['LPF-2026-0141', 'sesuai', 'Babak aksi sesuai untuk 16. Anak remaja saya faham konteksnya.', 1], ['LPF-2026-0127', 'longgar', 'Terlalu banyak darah untuk 18 sekalipun; perlu nasihat yang lebih jelas.', 2], ['LPF-2026-0131', 'sesuai', 'Sesuai untuk keluarga.', 3]];

@@ -43,3 +43,17 @@ python3 -m http.server 8000 # then open http://localhost:8000
 - Fee rate (example RM5/minute, express ×1.5)
 - Rejection codes A–E are examples, not real LPF clauses
 - Third-party logos (Gemini, Vertex AI, MyDigital ID, etc.) are shown as proposed components only; no endorsement implied
+
+## Visual assets (TAPIS v3.1 pack)
+
+Photos, media-type thumbnails and headers, role avatars, flags and four motion loops come from the TAPIS v3.1 asset pack (Drive, 29 Nov 2026), resized for the web in `img/`. They are AI-generated visualisations and designed motion graphics with illustrative data, not documentary evidence of real deployments or LPF personnel.
+
+| In `img/` | From the pack | Used for |
+|---|---|---|
+| `nod-ai-filem`, `semakan-ai`, `jimat-masa`, `imbas-iklan`, `putrajaya`, `rundingan-pakar`, `keluarga-pawagam`, `lobi-pawagam`, `peti-filem`, `fi-kutipan` | A1, A6–A13, D7 | Hero banners, login, module cards, login role list |
+| `mt-*`, `hd-*` | D3 thumbs, D4 headers | Media-type picker, "Aliran ikut media" tabs, Penyelaras hero |
+| `av-*` | D5 avatars (cropped) | Role chip in the header, journey map |
+| `flag-uk/au/my` | D10 slide 37 | Benchmark table (Netherlands drawn inline) |
+| `vid-aliran`, `vid-semakan`, `vid-perakuan-b`, `vid-ai-belajar` (+ `vidp-*` posters) | V5, V3, V4, V6 | Langkah tab, studio guide, Portal Pawagam, Otak AI tab |
+
+Not used in the app: other Micropay projects (VERA, AiWAS, EzVision, toll photo), slide-only diagrams (verdict UI, dataset, funding, role cards, risks, AWS row, phone mockup) and the cover loop.

@@ -122,14 +122,14 @@ function HEAD0() {
   return {};
 }
 function shell(content) {
-  const R = role(); const H = HEAD(); const qn = myTasks().length;
+  const R = role(); const H = HEAD(); const hp = heroPhoto(); if (hp) H.photo = hp; const qn = myTasks().length;
   const nav = NAV.filter(n => R.mods.includes(n[0]));
   return `<header class="band"><div class="band-photo">${H.photo ? `<img src="${H.photo}" alt="">` : ''}</div><div class="band-scrim"></div>
     <div class="wrap band-in">
       <nav class="topnav" aria-label="Utama">${logoPill()}
         <div class="navpills">${nav.map(([k, n, ic]) => `<a href="#${k}" ${ui.route === k ? 'aria-current="page"' : ''}>${I[ic]}${n}${k === 'pegawai' && qn ? `<span class="cnt">${qn}</span>` : ''}</a>`).join('')}</div>
         <div class="nav-r"><span class="mp-chip" title="Dibangunkan oleh Micropay">${mpLogo(18)}</span><span class="meta">${today()}, <span data-clock>${clockNow()}</span> MYT<br>Data contoh</span>
-          <button class="uchip" data-act="logout" title="Tukar peranan / log keluar"><span class="av">${R.av}</span><span><b>${esc(R.user)}</b><small>${R.sub} · Tukar peranan</small></span></button></div>
+          <button class="uchip" data-act="logout" title="Tukar peranan / log keluar">${avHTML(R, S.role)}<span><b>${esc(R.user)}</b><small>${R.sub} · Tukar peranan</small></span></button></div>
       </nav>
       <div class="band-hero"><div class="bh-l">${crumbsHTML(heroCtx(H.kick))}<h1>${H.title || ''}</h1>${H.desc ? `<p>${H.desc}</p>` : ''}${H.actions ? `<div class="bh-actions">${H.actions}</div>` : ''}${H.extra || ''}</div>
         ${H.stats ? `<div class="bh-stats">${H.stats.map((s, i) => `<div class="gstat" ${s[2] || statGo(i)}><b class="tnum">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>` : ''}</div>
@@ -147,7 +147,7 @@ function roleOpt(k) {
     <span class="radio">${sel ? I.check : ''}</span></button>`;
 }
 function viewMasuk() {
-  const k = ui.loginRole || 'pegawai'; const R = ROLES[k]; const step = ui.loginStep || 1; const hs = img('cinema-projector');
+  const k = ui.loginRole || 'pegawai'; const R = ROLES[k]; const step = ui.loginStep || 1; const hs = img('lobi-pawagam', 'cinema-projector');
   const strip = Array.from({ length: 28 }, (_, i) => `<span style="${posterFb('s' + (i % 14))}"></span>`).join('');
   let panel;
   if (k === 'awam') panel = `<div class="lg-ph"><span class="ic">${I.globe}</span><span><small>${R.eyebrow}</small><b>${R.name}</b></span></div>
@@ -201,7 +201,8 @@ function secProcess(bare) {
   ];
   return `${bare ? `<p class="exlead">Contoh filem pawagam: Studio Cahaya Timur memohon «Senja di Pelabuhan». Setiap langkah berlaku dalam TAPIS dan direkod dalam jejak audit.</p>` : ''}<div class="sec-h" ${bare ? 'hidden' : ''}><div><span class="eyebrow">Cara ia berfungsi · aliran LPF</span><h2>Dari permohonan hingga Perakuan A &amp; B</h2><p>Contoh: Studio Cahaya Timur memohon «Senja di Pelabuhan». Setiap langkah di bawah berlaku dalam TAPIS dan direkod dalam jejak audit.</p></div></div>
   <div class="proc proc8">
-    ${steps.map(([ic, t, d, mini], i) => `<div class="pstep" style="--i:${i}"><span class="pic">${I[ic]}<span class="num">${i + 1}</span></span><b>${t}</b><p>${d}</p>${mini}</div>`).join('')}</div>`;
+    ${bare ? vidCard('aliran', 'Aliran TAPIS dalam 40 saat', 'Lapan langkah, lima saat setiap satu', 'wide') : ''}
+  ${steps.map(([ic, t, d, mini], i) => `<div class="pstep" style="--i:${i}"><span class="pic">${I[ic]}<span class="num">${i + 1}</span></span><b>${t}</b><p>${d}</p>${mini}</div>`).join('')}</div>`;
 }
 function secBrain() {
   const ins = [['Bingkai video', 'Syot & objek'], ['Audio & dialog', 'Transkripsi BM/EN/ZH/TA'], ['Sari kata & teks', 'Teks pada skrin'], ['Metadata permohonan', 'Jenis media, genre, durasi']];
@@ -264,6 +265,7 @@ function secBrain() {
   return `<section class="brainsec" style="margin-top:40px"><div class="brain-in">
     <div class="brain-head"><div><span class="eyebrow" style="color:#D8B4FE">Otak AI KDN</span><h2>Bagaimana AI membaca setiap filem</h2><p>Setiap filem dipecahkan kepada adegan. Bingkai, audio, dialog dan teks dianalisis serentak, dan setiap adegan diberi skor 0–100 bagi 8 kategori. Skor tertinggi menentukan cadangan klasifikasi; panel LPF membuat keputusan muktamad dan maklum balas mereka (sah / tidak sah bersama sebab) melatih semula model.</p></div></div>
     <div class="brain-svg">${svg}</div>
+    <div class="brain-learn">${vidCard('ai-belajar', 'AI belajar daripada keputusan panel', 'Keputusan panel → data latihan → model dikemas kini', 'dark')}<p>Setiap kali panel mengesahkan atau menolak penanda AI beserta sebab, keputusan itu menjadi data latihan yang disahkan. Model setempat dilatih semula secara berkala dan hanya dikemas kini selepas lulus ujian ketepatan.</p></div>
     <div class="brain-steps">
       <div><span class="n">01 · PECAHAN ADEGAN</span><b>Filem dipecah kepada adegan</b><small>Pengesanan potongan syot dan perubahan lokasi.</small></div>
       <div><span class="n">02 · ANALISIS MULTIMODAL</span><b>Visual, audio & teks serentak</b><small>Objek, tindakan, ucapan, muzik dan sari kata.</small></div>
@@ -279,14 +281,14 @@ function secBrain() {
 function viewHome() {
   const modImg = (k, ic) => { const u = img(...k.split('|')); return `<div class="ph-img">${u ? `<img src="${u}" alt="" loading="lazy">` : `<div class="pfb" style="${posterFb(k)}"></div>`}<span class="mi">${I[ic]}</span></div>`; };
   const R = role();
-  const mods = [['pengedar', 'gelora-01|cinema-seats', 'upload', 'Portal Pengedar', 'Pemilik hak dan pengedar memohon untuk filem, pita, iklan, poster dan bahan publisiti; bayar pertama & baki; Perakuan A & B.'],
-    ['iklan', 'hero-studio|cinema-seats', 'ai', 'AI Semakan Iklan & Publisiti', 'Dakwaan superlatif, logo halal, susunan logo dan perkara JAKIM disemak AI dalam beberapa saat.'],
-    ['pegawai', 'senja-07|cinema-projector', 'screen', 'Stesen Ketua Panel', 'Klik penanda untuk main klip, sahkan dengan sebab, konsensus panel dan laporan tapisan.'],
-    ['penyelaras', 'cinema-projector', 'layers', 'Ruang Penyelaras', 'Cadangan agihan AI mingguan ikut jam tontonan, SLA dan ketersediaan; jadual tayangan.'],
-    ['pengerusi', 'data-centre', 'cert', 'Peti Kelulusan Pengerusi', 'Luluskan laporan tapisan dan semakan kedua bersama JAKIM, PDRM atau MCMC.'],
-    ['pengurusan', 'hero-studio|data-centre', 'chart', 'Papan Pemuka Pengurusan', 'Tunggakan, ketepatan AI, kutipan, pemantauan Perakuan B dan sentimen awam (dalaman).'],
-    ['pawagam', 'cinema-seats|hero-cinema', 'screen', 'Portal Pawagam', 'Konsep untuk perbincangan: sahkan Perakuan B sebelum tayangan dan lapor sesi; LPF memantau secara masa nyata.'],
-    ['awam', 'hero-cinema|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Penonton semak klasifikasi dan deskriptor, dan imbas QR Perakuan B di pawagam.']];
+  const mods = [['pengedar', 'peti-filem|gelora-01', 'upload', 'Portal Pengedar', 'Pemilik hak dan pengedar memohon untuk filem, pita, iklan, poster dan bahan publisiti; bayar pertama & baki; Perakuan A & B.'],
+    ['iklan', 'imbas-iklan|hero-studio', 'ai', 'AI Semakan Iklan & Publisiti', 'Dakwaan superlatif, logo halal, susunan logo dan perkara JAKIM disemak AI dalam beberapa saat.'],
+    ['pegawai', 'semakan-ai|senja-07', 'screen', 'Stesen Ketua Panel', 'Klik penanda untuk main klip, sahkan dengan sebab, konsensus panel dan laporan tapisan.'],
+    ['penyelaras', 'hd-filem|cinema-projector', 'layers', 'Ruang Penyelaras', 'Cadangan agihan AI mingguan ikut jam tontonan, SLA dan ketersediaan; jadual tayangan.'],
+    ['pengerusi', 'rundingan-pakar|data-centre', 'cert', 'Peti Kelulusan Pengerusi', 'Luluskan laporan tapisan dan semakan kedua bersama JAKIM, PDRM atau MCMC.'],
+    ['pengurusan', 'putrajaya|data-centre', 'chart', 'Papan Pemuka Pengurusan', 'Tunggakan, ketepatan AI, kutipan, pemantauan Perakuan B dan sentimen awam (dalaman).'],
+    ['pawagam', 'lobi-pawagam|cinema-seats', 'screen', 'Portal Pawagam', 'Konsep untuk perbincangan: sahkan Perakuan B sebelum tayangan dan lapor sesi; LPF memantau secara masa nyata.'],
+    ['awam', 'keluarga-pawagam|kl-dusk', 'globe', 'Semakan Klasifikasi Awam', 'Penonton semak klasifikasi dan deskriptor, dan imbas QR Perakuan B di pawagam.']];
   return `<div class="sec-h" style="margin-top:28px"><div><span class="eyebrow">Modul</span><h2>Lapan ruang kerja, satu sistem</h2><p>Setiap portal hanya memaparkan apa yang diperlukan oleh peranan itu. Data mengalir terus antara portal.</p></div></div>
   <div class="mods">${mods.map(([k, im, ic, t, d]) => { const ok = R.mods.includes(k); return `<a class="card mod" href="${ok ? '#' + k : '#utama'}" ${ok ? '' : 'data-act="needrole" data-r="' + k + '"'}>${modImg(im, ic)}<div class="mb"><span class="t">${t}</span><span class="d">${d}</span><span class="go">${ok ? 'Buka portal →' : 'Log masuk sebagai peranan ini →'}</span></div></a>`; }).join('')}</div>
   ${journeyCard()}
@@ -369,7 +371,7 @@ function studioView() {
   if (!ui.sel || !film(ui.sel)) { const pick = q.find(f => f.ai.done) || q[0]; if (pick) selectFilm(pick.id, false); else ui.sel = null; }
   const f = ui.sel ? film(ui.sel) : null;
   if (f && f.ai.done && !ui.dec[f.id]) ui.dec[f.id] = newDec(f);
-  const guide = ui.guide ? `<div class="card full"><div class="card-h"><h2>${I.help}Panduan Stesen Kerja · cara menggunakan setiap kawalan</h2><button class="btn btn-sm" data-act="guide">Sembunyikan</button></div><div class="card-b"><div class="guide">${GUIDE.map((s, i) => `<div><span class="gnum">${i + 1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join('')}</div></div></div>` : '';
+  const guide = ui.guide ? `<div class="card full"><div class="card-h"><h2>${I.help}Panduan Stesen Kerja · cara menggunakan setiap kawalan</h2><button class="btn btn-sm" data-act="guide">Sembunyikan</button></div><div class="card-b guidev">${vidCard('semakan', 'Semakan berbantu AI dalam 18 saat', 'Penanda muncul, adegan dipilih, panel mengesahkan, rekod dikemas kini')}<div class="guide">${GUIDE.map((s, i) => `<div><span class="gnum">${i + 1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join('')}</div></div></div>` : '';
   const qHTML = studioBar(f);
   if (!f) return `<div class="studio">${guide}${qHTML}<div class="card full empty">Tiada filem dipilih. Pilih kes daripada baris gilir.</div></div>`;
   const fh = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px"><div class="fhead"><div style="min-width:0"><span class="eyebrow">${f.id} · ${MT[mtypeOf(f)].n} · ${f.type} · ${f.genre}</span><h1>${esc(f.title)}</h1><div class="meta2">${f.lang} · ${f.min} minit · ${f.platform} · ${esc(f.dist)}</div></div>

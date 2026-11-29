@@ -203,7 +203,7 @@ function journeyCount(i) {
 }
 function journeyCard() {
   return `<section class="journey" id="perjalanan"><div class="sec-h" style="margin-top:28px"><div><span class="eyebrow">Perjalanan pengguna</span><h2>Ikuti satu permohonan dari mula hingga akhir</h2><p>Setiap langkah membuka skrin sebenar dalam peranan yang betul, dengan contoh kes yang berada di peringkat itu. Selepas setiap tindakan, TAPIS menunjukkan langkah seterusnya.</p></div></div>
-  <ol class="jmap">${JOURNEY.map(([ic, who, t, d], i) => { const c = journeyCount(i); return `<li><button data-act="journey" data-i="${i}"><span class="jn">${i + 1}</span><span class="ji">${I[ic] || I.doc}</span><span class="jt"><small>${who}</small><b>${t}</b><span>${d}</span></span>${c != null ? `<span class="jc tnum" title="Item pada peringkat ini sekarang">${c}</span>` : ''}<span class="jgo">Buka ${I.arrow}</span></button></li>`; }).join('')}</ol></section>`;
+  <ol class="jmap">${JOURNEY.map(([ic, who, t, d], i) => { const c = journeyCount(i); return `<li><button data-act="journey" data-i="${i}"><span class="jn">${i + 1}</span><span class="ji">${I[ic] || I.doc}</span><span class="jt"><small>${JOURNEY_AV[who] && img(JOURNEY_AV[who]) ? `<img class="jav" src="${img(JOURNEY_AV[who])}" alt="">` : ''}${who}</small><b>${t}</b><span>${d}</span></span>${c != null ? `<span class="jc tnum" title="Item pada peringkat ini sekarang">${c}</span>` : ''}<span class="jgo">Buka ${I.arrow}</span></button></li>`; }).join('')}</ol></section>`;
 }
 
 // ---------- state for the new features ----------
@@ -402,7 +402,7 @@ function guideModal() {
 }
 
 // ---------- international benchmark ----------
-const BENCH_SYS = [['BBFC', 'UK · filem & video'], ['Clearcast', 'UK · iklan TV'], ['Classification Board', 'Australia'], ['Kijkwijzer', 'Belanda'], ['TAPIS', 'Malaysia · LPF']];
+const BENCH_SYS = [['BBFC', 'UK · filem & video', 'uk'], ['Clearcast', 'UK · iklan TV', 'uk'], ['Classification Board', 'Australia', 'au'], ['Kijkwijzer', 'Belanda', 'nl'], ['TAPIS', 'Malaysia · LPF', 'my']];
 // marks: 1 = documented core feature, 0.5 = partial / limited, 0 = not documented in this summary. TAPIS: 'ada' | 'baru' | 'pelan' | 'lebih'
 const BENCH = [
   ['Permohonan, muat naik & bayaran dalam talian', [1, 1, 1, 1], 'ada', ['pengedar', { dtab: 'baru' }]],
@@ -433,7 +433,7 @@ function secBench() {
   return `<div class="card bench"><div class="card-h"><h2>${I.globe}TAPIS berbanding sistem klasifikasi terkemuka dunia</h2><span class="muted" style="font-size:12px">Ringkasan umum daripada maklumat awam, untuk perbincangan</span></div>
     <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
       <div class="kmini bk"><span><b class="tnum">${n('ada')}</b><small>sudah ada dalam TAPIS</small></span><span><b class="tnum">${n('baru')}</b><small>jurang ditutup dalam versi ini</small></span><span><b class="tnum">${n('lebih')}</b><small>di mana TAPIS mendahului</small></span><span><b class="tnum">${n('pelan')}</b><small>dalam pelan seterusnya</small></span></div>
-      <div class="tbl-box"><table class="tbl btbl"><thead><tr><th>Keupayaan</th>${BENCH_SYS.map(([s, d]) => `<th class="${s === 'TAPIS' ? 'tp' : ''}"><b>${s}</b><small>${d}</small></th>`).join('')}</tr></thead><tbody>
+      <div class="tbl-box"><table class="tbl btbl"><thead><tr><th>Keupayaan</th>${BENCH_SYS.map(([s, d, c]) => `<th class="${s === 'TAPIS' ? 'tp' : ''}">${flagHTML(c)}<b>${s}</b><small>${d}</small></th>`).join('')}</tr></thead><tbody>
       ${BENCH.map(([cap, m, st, go]) => `<tr><td><b>${cap}</b></td>${m.map(v => `<td style="text-align:center">${mk(v)}</td>`).join('')}<td class="tp"><span class="chip ${BST[st][1]}">${BST[st][0]}</span>${go ? ` <button class="btn btn-sm btn-ghost" data-cap="${esc(cap)}" ${typeof go === 'string' ? `data-act="${go.slice(1)}"` : `data-act="go" data-r="${go[0]}" data-ui='${esc(JSON.stringify(go[1]))}'`}>Buka ${I.arrow}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
       <div class="bcols"><div><b>Di mana TAPIS mendahului</b><p>Pra-saringan AI setiap adegan, Perakuan B digital untuk setiap pawagam, kelulusan berlapis panel–Pengerusi–agensi, dan hos dalam negara. Sistem lain bergantung pada pemeriksa manusia atau alat industri tanpa skor adegan.</p></div>
         <div><b>Jurang yang ditutup dalam versi ini</b><p>Nasihat awal skrip (BBFC), soal selidik kendiri (Kijkwijzer, alat Australia), nombor rujukan, kod sekatan dan bukti tuntutan iklan (Clearcast), kalkulator fi, kit simbol, aduan berjejak dan konsultasi garis panduan.</p></div>
@@ -519,3 +519,29 @@ function intlInput(t) {
   if (t.dataset.trc) { const a = adById(t.dataset.trc); const set = new Set(a.clear.codes); t.checked ? set.add(t.value) : set.delete(t.value); a.clear.codes = Object.keys(TRC).filter(k => set.has(k)); save(); return true; }
   return false;
 }
+
+// ---------- v13.1: TAPIS v3.1 asset pack (photos, media headers, avatars, flags, motion loops) ----------
+// AI-generated visualisations from the deck pack; illustrative only, not real deployments or LPF personnel.
+function heroPhoto() {
+  const r = ui.route; const k = {
+    utama: 'nod-ai-filem', pegawai: ui.otab === 'tugasan' ? 'jimat-masa' : 'semakan-ai', iklan: 'imbas-iklan', pengurusan: 'putrajaya',
+    pengerusi: 'rundingan-pakar', pawagam: 'keluarga-pawagam', penyelaras: 'hd-' + (ui.pyMt || 'filem'),
+    pengedar: ui.dtab === 'bayaran' ? 'fi-kutipan' : ui.dtab === 'baru' ? 'peti-filem' : 'lobi-pawagam',
+  }[r];
+  return k ? img(k) : null;
+}
+Object.entries({ pengedar: 'peti-filem', pegawai: 'semakan-ai', penyelaras: 'hd-filem', pengerusi: 'rundingan-pakar', pengurusan: 'putrajaya', pawagam: 'lobi-pawagam', awam: 'keluarga-pawagam' })
+  .forEach(([k, p]) => { if (ROLES[k] && img(p)) ROLES[k].photo = p; });
+const ROLE_AV = { pengedar: 'av-pengedar', pegawai: 'av-ketua-panel', ahli: 'av-ahli-panel-1', penyelaras: 'av-penyelaras', pengerusi: 'av-pengerusi', pengurusan: 'av-kdn', awam: 'av-awam' };
+function avHTML(R, k) {
+  const key = k === 'penyelaras' && (ui.pyMt || 'filem') === 'pita' ? 'av-ppf' : ROLE_AV[k]; const u = key && img(key);
+  return `<span class="av ${u ? 'avimg' : ''}">${u ? `<img src="${u}" alt="">` : R.av}</span>`;
+}
+const JOURNEY_AV = { 'Pengedar': 'av-pengedar', 'Penyelaras': 'av-penyelaras', 'Ketua Panel': 'av-ketua-panel', 'Pengerusi': 'av-pengerusi', 'Orang awam': 'av-awam', 'KDN & pengurusan': 'av-kdn' };
+const calmMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function vidCard(key, title, sub, cls = '') {
+  const calm = calmMotion();
+  return `<figure class="vidbox ${cls}"><video src="img/vid-${key}.mp4" poster="${img('vidp-' + key) || ''}" ${calm ? 'controls' : 'autoplay loop'} muted playsinline preload="metadata" aria-label="${esc(title)}"></video><figcaption><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}<small>Grafik gerak ilustrasi · data contoh</small></figcaption></figure>`;
+}
+const NL_FLAG = '<svg viewBox="0 0 9 6" width="32" height="21" aria-hidden="true"><rect width="9" height="2" fill="#AE1C28"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#21468B"/></svg>';
+function flagHTML(c) { if (c === 'nl') return `<span class="flag">${NL_FLAG}</span>`; const u = img('flag-' + c); return u ? `<span class="flag"><img src="${u}" alt=""></span>` : ''; }
