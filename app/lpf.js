@@ -500,7 +500,7 @@ const NEWA = {
   mbf: t => { ui.mbF = t.dataset.v; render(); },
   mbgo: t => mbGo(t),
   pubopk: t => { ui.pubOp = t.dataset.v; render(); },
-  pubop: t => { const f = film(t.dataset.id); const v = ((document.getElementById('pubopt') || {}).value || '').trim(); S.pubops = S.pubops || []; S.pubops.unshift({ film: f.id, k: ui.pubOp || 'sesuai', text: v, at: new Date().toISOString() }); addLog('Orang awam', `Pendapat awam tentang klasifikasi «${f.title}»: ${ui.pubOp || 'sesuai'}`); ui.pubOp = null; save(); render(); toast('Terima kasih. Pendapat anda dihantar kepada LPF (tidak dipaparkan secara awam).'); },
+  pubop: t => { const f = film(t.dataset.id); const v = ((document.getElementById('pubopt') || {}).value || '').trim(); S.pubops = S.pubops || []; S.pubops.unshift({ film: f.id, k: ui.pubOp || 'sesuai', text: v, at: new Date().toISOString() }); addLog('Orang awam', `Pendapat awam tentang klasifikasi «${f.title}»: ${ui.pubOp || 'sesuai'}`); ui.pubOp = null; save(); render(); toast('Terima kasih. Pendapat anda dihantar secara sulit kepada LPF dan tidak akan dipaparkan kepada umum.'); },
   extab: t => { ui.exTab = t.dataset.v; stopArch(); render(); },
   exmt: t => { ui.exMt = t.dataset.v; render(); },
   gocara: t => { if (t.dataset.v) ui.exTab = t.dataset.v; stopArch(); render(); const e = document.getElementById('cara'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); },

@@ -526,7 +526,7 @@ function viewPengurusan() {
       <div class="card span-6"><div class="card-h"><h2>Ketepatan AI mengikut kategori</h2><span style="font-size:12px" class="muted">% penanda disahkan panel · ${retrainN()} maklum balas latihan semula</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:11px">
         ${CATS.map(c => `<div class="catrow"><span class="nm"><i style="background:${c.c}"></i>${c.n}${acc[c.k] < 80 ? ' <span class="chip sev-Sederhana" style="padding:1px 8px;font-size:11px">Latih semula</span>' : ''}</span><span class="v tnum">${acc[c.k]}%</span><div class="bar"><i style="width:${acc[c.k]}%;background:${acc[c.k] < 80 ? '#E08A2C' : '#6D28D9'}"></i></div></div>`).join('')}
       </div></div>
-      ${sentimenCard()}
+      ${sentimenCard()}${pubopCard()}
       <div class="card span-6"><div class="card-h"><h2>Konsistensi panel</h2><span style="font-size:12px" class="muted">90 hari terakhir</span></div><div class="tbl-box" style="margin-top:8px"><table class="tbl"><thead><tr><th>Panel</th><th>Keputusan</th><th>Selari AI</th><th>Rayuan</th><th>Skor</th></tr></thead><tbody>
         ${[['Panel A', 128, 91, 2, 0.94], ['Panel B', 117, 87, 4, 0.89], ['Panel C', 109, 84, 6, 0.82], ['Panel D', 114, 90, 1, 0.93]].map(p => `<tr><td><b>${p[0]}</b></td><td class="tnum">${p[1]}</td><td class="tnum">${p[2]}%</td><td class="tnum">${p[3]}</td><td>${p[4] < 0.85 ? `<span class="chip sev-Sederhana">${p[4].toFixed(2)} · perlu kalibrasi</span>` : `<span class="chip st-Diluluskan">${p[4].toFixed(2)}</span>`}</td></tr>`).join('')}
       </tbody></table></div></div>

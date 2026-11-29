@@ -384,9 +384,10 @@ function symbolSVG(r) {
 function contentDetail(f) {
   const d = f.decision; const by = {};
   (f.ai.flags || []).forEach(x => { (by[x.cat] = by[x.cat] || new Set()).add(x.d.replace(/^Ep\.\d+ — /, '').replace(/;.*$/, '')); });
-  const cats = CATS.filter(c => by[c.k] && (f.ai.scores[c.k] || 0) >= 14).sort((a, b) => (f.ai.scores[b.k] || 0) - (f.ai.scores[a.k] || 0));
+  const lv = k => nasLevel(f, k);
+  const cats = CATS.filter(c => by[c.k] && lv(c.k) > 0).sort((a, b) => lv(b.k) - lv(a.k));
   return `<div class="pcard2"><h2>Butiran kandungan</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Apa yang perlu ibu bapa dan penonton tahu, tanpa mendedahkan jalan cerita.</p>
-    ${cats.length ? `<div class="cdet">${cats.map(c => { const v = f.ai.scores[c.k] || 0; return `<div><span class="an"><i style="background:${c.c}"></i>${c.n} <em>${v >= 70 ? 'Kuat' : v >= 40 ? 'Sederhana' : 'Ringan'}</em></span><p>${[...by[c.k]].slice(0, 3).map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join('. ')}.</p></div>`; }).join('')}</div>` : '<p class="muted2" style="margin:0">Tiada unsur yang perlu diberi perhatian khusus.</p>'}
+    ${cats.length ? `<div class="cdet">${cats.map(c => { const n = lv(c.k); return `<div><span class="an">${nasBars(n, 1)}${c.n} <em>${NAS_LV[n][0]}</em></span><p>${[...by[c.k]].slice(0, 3).map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join('. ')}.</p></div>`; }).join('')}</div>` : '<p class="muted2" style="margin:0">Tiada unsur yang perlu diberi perhatian khusus.</p>'}
     <button class="btn btn-gl btn-sm" style="margin-top:12px" data-act="pubguide">Bagaimana LPF menilai</button></div>`;
 }
 function guideModal() {

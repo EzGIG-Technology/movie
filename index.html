@@ -1300,6 +1300,33 @@ button.slc{cursor:pointer}button.slc:hover{background:#F7FAFE}
 .popts{display:flex;flex-wrap:wrap;gap:6px}
 .popts button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
 .popts button.on{background:#fff;color:var(--midnight)}
+
+/* ===== v13: nasihat pengguna 3-bar meters, confidential opinions ===== */
+.nasl{display:flex;flex-direction:column;gap:6px}
+.nasr{display:grid;grid-template-columns:minmax(0,1fr) 96px 86px;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.nasr.none{background:rgba(255,255,255,.02)}
+.nasr .an{font-weight:600;font-size:13.5px;color:#fff}
+.nasr.none .an{color:rgba(243,238,254,.55)}
+.nb{display:inline-flex;gap:4px;align-items:center}
+.nb i{width:26px;height:8px;border-radius:4px;background:rgba(255,255,255,.14)}
+.nb.sm i{width:10px;height:6px;border-radius:3px}
+.nb.l1 i.on{background:#16A34A}
+.nb.l2 i.on{background:#F59E0B}
+.nb.l3 i.on{background:#DC2626}
+.nl{font-size:13px;text-align:right}
+.nl.l0{color:rgba(243,238,254,.45);font-weight:500}.nl.l1{color:#4ADE80}.nl.l2{color:#FBBF24}.nl.l3{color:#F87171}
+.naskey{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:rgba(243,238,254,.7)}
+.naskey span{display:inline-flex;align-items:center;gap:7px}
+.naskey.big{margin-top:14px;gap:18px;font-size:13px}
+.naskey.big b{color:#fff}
+.hadv span{display:inline-flex;align-items:center;gap:7px}
+.hadv span.nb{background:none!important;border:0!important;padding:0!important;gap:3px}
+.sulit{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#FDE68A;background:rgba(253,230,138,.12);border:1px solid rgba(253,230,138,.35);border-radius:999px;padding:3px 10px}
+.sulit svg{width:13px;height:13px}
+.popcard{border-color:rgba(253,230,138,.25)}
+.opgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+@media (max-width:760px){.opgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.nasr{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.nasr .nl{grid-column:2;grid-row:1}.nasr .nb{grid-column:1 / -1}}
 /* ===== TAPIS brand layer (identity system 1.0: pixel to play) ===== */
 :root{--midnight:#171342;--violet:#6D28D9;--magenta:#C026D3;--cloud:#F7F7FC;--brand-ink:#232239;--brand-line:#E4E2EF}
 body{background:radial-gradient(1100px 560px at 100% 0%,rgba(109,40,217,.08),transparent 60%),radial-gradient(900px 600px at 0% 100%,rgba(192,38,211,.05),transparent 60%),#F7F7FC}
@@ -1441,6 +1468,8 @@ tr.rowlink:hover td{background:rgba(109,40,217,.06)!important}
 @media (max-width:640px){.chrow{flex-wrap:wrap}.chrow > *{min-width:0}.chrow .cm{flex:1 1 100%}.chrow .cc{flex-wrap:wrap}}
 @media (max-width:640px){.chrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px}.chrow .pthumb{width:44px}.chrow .cr{grid-column:1 / -1;align-self:stretch}.chrow .cc{display:flex;flex-wrap:wrap;gap:5px}}
 .chrow .cm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cdet p{margin-left:0}
+.cdet .an .nb{margin-right:2px}
 
 </style>
 <div class="waves" aria-hidden="true"></div>
@@ -2290,7 +2319,7 @@ function viewPengurusan() {
       <div class="card span-6"><div class="card-h"><h2>Ketepatan AI mengikut kategori</h2><span style="font-size:12px" class="muted">% penanda disahkan panel · ${retrainN()} maklum balas latihan semula</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:11px">
         ${CATS.map(c => `<div class="catrow"><span class="nm"><i style="background:${c.c}"></i>${c.n}${acc[c.k] < 80 ? ' <span class="chip sev-Sederhana" style="padding:1px 8px;font-size:11px">Latih semula</span>' : ''}</span><span class="v tnum">${acc[c.k]}%</span><div class="bar"><i style="width:${acc[c.k]}%;background:${acc[c.k] < 80 ? '#E08A2C' : '#6D28D9'}"></i></div></div>`).join('')}
       </div></div>
-      ${sentimenCard()}
+      ${sentimenCard()}${pubopCard()}
       <div class="card span-6"><div class="card-h"><h2>Konsistensi panel</h2><span style="font-size:12px" class="muted">90 hari terakhir</span></div><div class="tbl-box" style="margin-top:8px"><table class="tbl"><thead><tr><th>Panel</th><th>Keputusan</th><th>Selari AI</th><th>Rayuan</th><th>Skor</th></tr></thead><tbody>
         ${[['Panel A', 128, 91, 2, 0.94], ['Panel B', 117, 87, 4, 0.89], ['Panel C', 109, 84, 6, 0.82], ['Panel D', 114, 90, 1, 0.93]].map(p => `<tr><td><b>${p[0]}</b></td><td class="tnum">${p[1]}</td><td class="tnum">${p[2]}%</td><td class="tnum">${p[3]}</td><td>${p[4] < 0.85 ? `<span class="chip sev-Sederhana">${p[4].toFixed(2)} · perlu kalibrasi</span>` : `<span class="chip st-Diluluskan">${p[4].toFixed(2)}</span>`}</td></tr>`).join('')}
       </tbody></table></div></div>
@@ -3087,9 +3116,31 @@ function backdrop(f) { const m = media(f); return img((m.stills || [])[0]) || im
 function hasWide(f) { const m = media(f); return !!img((m.stills || [])[0]); }
 function runtime(m) { return m >= 60 ? `${Math.floor(m / 60)}j ${m % 60}m` : `${m}m`; }
 function relDate(f) { return addDays(f.decision.at, 6); }
-function advLevel(f, a) {
-  const c = ADV_CAT[a]; const v = c ? (f.ai.scores[c.k] || 0) : 30;
-  return v >= 60 ? ['Kuat', 3] : v >= 35 ? ['Sederhana', 2] : ['Ringan', 1];
+const NAS_LV = [['Tiada', '#3A3560'], ['Ringan', '#16A34A'], ['Sederhana', '#F59E0B'], ['Kuat', '#DC2626']];
+const NAS_BASE = { U: 12, P12: 26, '13': 42, '16': 58, '18': 74 };
+function pubScores(f) {
+  if (f._ps) return f._ps; const d = f.decision || {}; const sc = Object.assign({}, (f.ai && f.ai.scores) || {}); const r = rng(hashStr(f.id + 'nas'));
+  const adv = (d.advice || []).map(a => ADV_CAT[a] && ADV_CAT[a].k).filter(Boolean);
+  CATS.forEach(c => { if (sc[c.k] == null) sc[c.k] = adv.includes(c.k) ? Math.round((NAS_BASE[d.rating] || 30) + (r() * 14 - 6)) : Math.round(r() * 14); });
+  Object.defineProperty(f, '_ps', { value: sc, enumerable: false, configurable: true }); return sc;
+}
+// LPF-approved level per criterion: 0 tiada · 1 ringan (hijau) · 2 sederhana (oren) · 3 kuat (merah)
+function nasLevel(f, k) {
+  const v = pubScores(f)[k] || 0; const inAdv = ((f.decision || {}).advice || []).some(a => ADV_CAT[a] && ADV_CAT[a].k === k);
+  let n = v >= 65 ? 3 : v >= 40 ? 2 : v >= 18 ? 1 : 0;
+  if (inAdv && n === 0) n = 1; if (!inAdv && n > 1) n = 1;
+  const r = (f.decision || {}).rating; const cap = { U: 1, P12: 1, '13': 2, '16': 3, '18': 3 }[r] || 3; const floor = { U: 0, P12: 1, '13': 2, '16': 2, '18': 3 }[r] || 0;
+  const sc = pubScores(f); const advK = ((f.decision || {}).advice || []).map(a => ADV_CAT[a] && ADV_CAT[a].k).filter(Boolean);
+  const top = advK.sort((a, b) => (sc[b] || 0) - (sc[a] || 0))[0];
+  if (k === top) n = Math.max(n, floor);
+  return Math.min(n, cap);
+}
+function advLevel(f, a) { const c = ADV_CAT[a]; const n = c ? Math.max(1, nasLevel(f, c.k)) : 1; return [NAS_LV[n][0], n]; }
+function nasBars(n, sm) { return `<span class="nb ${sm ? 'sm' : ''} l${n}" role="img" aria-label="${NAS_LV[n][0]}">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`; }
+function nasHTML(f) {
+  const rows = CATS.map(c => ({ c, n: nasLevel(f, c.k) })).sort((a, b) => b.n - a.n);
+  return `<div class="nasl">${rows.map(({ c, n }) => `<div class="nasr ${n ? '' : 'none'}"><span class="an">${esc(c.n)}</span>${nasBars(n)}<b class="nl l${n}">${NAS_LV[n][0]}</b></div>`).join('')}</div>
+    <div class="naskey"><span>${nasBars(1, 1)}Ringan</span><span>${nasBars(2, 1)}Sederhana</span><span>${nasBars(3, 1)}Kuat</span><span>${nasBars(0, 1)}Tiada</span></div>`;
 }
 const AGE = { U: 0, P12: 12, '13': 13, '16': 16, '18': 18 };
 function pPoster(f, cls = '') {
@@ -3121,7 +3172,7 @@ function pHero(list) {
       <div class="hc"><div class="hl"><span class="hk">${i === 0 ? 'Baru diklasifikasi' : 'Pilihan minggu ini'} · ${f.platform}</span><h1>${esc(f.title)}</h1>
         <div class="hm">${badge(f.decision.rating, 46, true)}<span class="ndesc">${esc(descLine(f))}</span><span>${f.year}</span><span>${f.genre}</span><span>${runtime(f.min)}</span><span>${f.lang}</span></div>
         <p>${esc(f.synopsis)}</p>
-        <div class="hadv">${f.decision.advice.length ? f.decision.advice.map(a => `<span>${a} · ${advLevel(f, a)[0].toLowerCase()}</span>`).join('') : '<span>Tiada nasihat pengguna</span>'}</div>
+        <div class="hadv">${f.decision.advice.length ? f.decision.advice.map(a => `<span>${nasBars(advLevel(f, a)[1], 1)}${a} · ${advLevel(f, a)[0].toLowerCase()}</span>`).join('') : '<span>Tiada nasihat pengguna</span>'}</div>
         <div class="hbtns"><button class="btn btn-w btn-lg" data-act="pubfilm" data-id="${f.id}">Butiran klasifikasi ${I.arrow}</button><button class="btn btn-gl btn-lg" data-act="pubverify" data-c="${f.cert}">${I.shield}Sahkan sijil</button></div></div>
         ${wide ? '' : `<div class="hr">${pPoster(f, 'big')}</div>`}</div></div>`; }).join('')}
     <div class="hdots">${slides.map((f, i) => `<button class="${i === n ? 'on' : ''}" data-act="hero" data-n="${i}" aria-label="${esc(f.title)}"><span><i></i></span><small>${esc(f.title)}</small></button>`).join('')}</div>
@@ -3132,7 +3183,8 @@ function pGuide() {
   const ex = { U: 'Tiada atau sangat sedikit unsur yang membimbangkan.', P12: 'Unsur ringan seperti aksi kartun, bahasa kasar ringan atau suasana menakutkan sekejap.', '13': 'Keganasan sederhana tanpa darah berlebihan, bahasa kesat terhad, tema matang.', '16': 'Keganasan dengan darah, bahasa kesat berulang, unsur dadah atau seram yang kuat.', '18': 'Keganasan grafik, tema dewasa yang berat atau kandungan yang kuat secara berterusan.' };
   return `<section class="pguide" id="panduan"><div class="prh"><h2>Panduan klasifikasi</h2><span>Apa maksud setiap label</span></div>
     <div class="pg5">${RATINGS.map(r => `<div class="pgc" style="--rc:${RCOL[r]}">${badge(r, 58)}<b>${who[r]}</b><p>${ex[r]}</p><div class="ageb"><i style="left:${AGE[r] / 18 * 100}%"></i></div><small class="agel"><span>0</span><span>12</span><span>18+</span></small></div>`).join('')}</div>
-    <div class="padv"><b>Nasihat pengguna (deskriptor)</b><span>Setiap judul dipaparkan seperti «18 · keganasan · bahasa kesat», dengan tahap ringan, sederhana atau kuat:</span><div>${CATS.map(c => `<span class="ac"><i style="background:${c.c}"></i>${c.adv}</span>`).join('')}</div></div></section>`;
+    <div class="padv"><b>Nasihat pengguna: lapan kriteria, tiga tahap</b><span>Setiap filem menunjukkan tahap bagi kesemua lapan kriteria saringan LPF:</span><div>${CATS.map(c => `<span class="ac">${c.n}</span>`).join('')}</div>
+      <div class="naskey big"><span>${nasBars(1)}<b>Ringan</b> · satu bar hijau</span><span>${nasBars(2)}<b>Sederhana</b> · dua bar oren</span><span>${nasBars(3)}<b>Kuat</b> · tiga bar merah</span><span>${nasBars(0)}<b>Tiada</b> · tidak dikesan</span></div></div></section>`;
 }
 function pVerify() {
   const v = ui.verify; let res = '';
@@ -3179,16 +3231,17 @@ function pDetail(f) {
         <p class="syn">${esc(f.synopsis)}</p>
         <div class="hbtns"><button class="btn btn-w" data-act="cert" data-id="${f.id}">${I.doc}Lihat sijil digital</button><button class="btn btn-gl" data-act="pubreport" data-id="${f.id}">Lapor kandungan</button></div></div></div></div></section>
   <main class="pmain"><div class="pd-cols">
-    <div class="pcard2"><h2>Nasihat pengguna</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Deskriptor kandungan yang menerangkan mengapa filem ini diberi klasifikasi ${d.rating}, serta tahapnya.</p>${d.advice.length ? `<div class="advl">${d.advice.map(a => { const [t, n] = advLevel(f, a); const c = ADV_CAT[a]; return `<div class="adr"><span class="an"><i style="background:${c ? c.c : '#D8B4FE'}"></i>${a}</span><span class="lv">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}" style="--c:${c ? c.c : '#D8B4FE'}"></i>`).join('')}</span><b>${t}</b></div>`; }).join('')}</div>` : '<p class="muted2">Tiada nasihat pengguna bagi judul ini.</p>'}
+    <div class="pcard2"><h2>Nasihat pengguna</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Tahap bagi lapan kriteria saringan LPF, seperti yang diluluskan oleh panel untuk klasifikasi ${d.rating}. Satu bar hijau: ringan · dua bar oren: sederhana · tiga bar merah: kuat.</p>${nasHTML(f)}
       <h3 style="margin-top:22px">Kesesuaian umur</h3><div class="agebar">${[0, 6, 12, 13, 16, 18].map(a => `<span class="${a >= AGE[d.rating] || (d.rating === 'P12' && a < 12) ? 'ok' : ''} ${d.rating === 'P12' && a < 12 ? 'pg' : ''}">${a === 18 ? '18+' : a}</span>`).join('')}</div>
       <p class="muted2" style="font-size:12.5px">${d.rating === 'P12' ? 'Kanak-kanak bawah 12 tahun boleh menonton dengan bimbingan ibu bapa.' : d.rating === 'U' ? 'Sesuai untuk semua peringkat umur.' : `Tidak sesuai untuk penonton bawah ${AGE[d.rating]} tahun.`}</p></div>
     ${contentDetail(f)}
     <div class="pcard2"><h2>Rekod klasifikasi rasmi</h2><div class="vrow">${qr(f.cert, 96)}<div><span class="okchip">${I.check}Sijil sah</span><b class="mono">${f.cert}</b><small>Diputuskan ${fmtDate(d.at)} · Lembaga Penapisan Filem</small></div></div>
       <dl class="pdl"><dt>Tarikh tayangan</dt><dd>${fmtDate(relDate(f))}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>Bahasa</dt><dd>${f.lang}${f.lang !== 'Bahasa Melayu' ? ' · sari kata BM' : ''}</dd><dt>Durasi diluluskan</dt><dd>${f.min} minit</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd></dl>${pLoc(f)}</div>
-    <div class="pcard2"><h2>Pendapat anda</h2><p class="muted2" style="margin:0 0 10px;font-size:13px">Pendapat dihantar kepada LPF dan tidak dipaparkan secara awam. Ia dimasukkan dalam pemantauan sentimen dalaman.</p>
+    <div class="pcard2 popcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Pendapat anda</h2><span class="sulit">${I.lock}Sulit · antara anda dan LPF</span></div>
+      <p class="muted2" style="margin:0 0 12px;font-size:13px">Pendapat anda adalah <b style="color:#fff">sulit antara anda dan Lembaga Penapisan Filem</b>. Ia <b style="color:#fff">tidak akan dipaparkan kepada umum</b>, dan tidak dikongsi dengan pengedar atau pawagam. LPF menggunakannya untuk pemantauan dalaman sahaja.</p>
       <div class="popts">${[['sesuai', 'Klasifikasi sesuai'], ['ketat', 'Terlalu ketat'], ['longgar', 'Terlalu longgar']].map(([k, n]) => `<button class="${ui.pubOp === k ? 'on' : ''}" data-act="pubopk" data-v="${k}">${n}</button>`).join('')}</div>
       <label class="sr" for="pubopt">Komen</label><textarea class="inp" id="pubopt" placeholder="Komen ringkas (pilihan)" style="min-height:60px;margin-top:10px"></textarea>
-      <button class="btn btn-w btn-sm" style="margin-top:10px" data-act="pubop" data-id="${f.id}">Hantar pendapat</button></div>
+      <button class="btn btn-w btn-sm" style="margin-top:10px" data-act="pubop" data-id="${f.id}">${I.lock}Hantar secara sulit kepada LPF</button></div>
   </div>${pRow('Judul serupa', sim)}</main>`;
 }
 let heroTimer = null;
@@ -3721,7 +3774,7 @@ const NEWA = {
   mbf: t => { ui.mbF = t.dataset.v; render(); },
   mbgo: t => mbGo(t),
   pubopk: t => { ui.pubOp = t.dataset.v; render(); },
-  pubop: t => { const f = film(t.dataset.id); const v = ((document.getElementById('pubopt') || {}).value || '').trim(); S.pubops = S.pubops || []; S.pubops.unshift({ film: f.id, k: ui.pubOp || 'sesuai', text: v, at: new Date().toISOString() }); addLog('Orang awam', `Pendapat awam tentang klasifikasi «${f.title}»: ${ui.pubOp || 'sesuai'}`); ui.pubOp = null; save(); render(); toast('Terima kasih. Pendapat anda dihantar kepada LPF (tidak dipaparkan secara awam).'); },
+  pubop: t => { const f = film(t.dataset.id); const v = ((document.getElementById('pubopt') || {}).value || '').trim(); S.pubops = S.pubops || []; S.pubops.unshift({ film: f.id, k: ui.pubOp || 'sesuai', text: v, at: new Date().toISOString() }); addLog('Orang awam', `Pendapat awam tentang klasifikasi «${f.title}»: ${ui.pubOp || 'sesuai'}`); ui.pubOp = null; save(); render(); toast('Terima kasih. Pendapat anda dihantar secara sulit kepada LPF dan tidak akan dipaparkan kepada umum.'); },
   extab: t => { ui.exTab = t.dataset.v; stopArch(); render(); },
   exmt: t => { ui.exMt = t.dataset.v; render(); },
   gocara: t => { if (t.dataset.v) ui.exTab = t.dataset.v; stopArch(); render(); const e = document.getElementById('cara'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
@@ -4345,9 +4398,10 @@ function symbolSVG(r) {
 function contentDetail(f) {
   const d = f.decision; const by = {};
   (f.ai.flags || []).forEach(x => { (by[x.cat] = by[x.cat] || new Set()).add(x.d.replace(/^Ep\.\d+ — /, '').replace(/;.*$/, '')); });
-  const cats = CATS.filter(c => by[c.k] && (f.ai.scores[c.k] || 0) >= 14).sort((a, b) => (f.ai.scores[b.k] || 0) - (f.ai.scores[a.k] || 0));
+  const lv = k => nasLevel(f, k);
+  const cats = CATS.filter(c => by[c.k] && lv(c.k) > 0).sort((a, b) => lv(b.k) - lv(a.k));
   return `<div class="pcard2"><h2>Butiran kandungan</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Apa yang perlu ibu bapa dan penonton tahu, tanpa mendedahkan jalan cerita.</p>
-    ${cats.length ? `<div class="cdet">${cats.map(c => { const v = f.ai.scores[c.k] || 0; return `<div><span class="an"><i style="background:${c.c}"></i>${c.n} <em>${v >= 70 ? 'Kuat' : v >= 40 ? 'Sederhana' : 'Ringan'}</em></span><p>${[...by[c.k]].slice(0, 3).map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join('. ')}.</p></div>`; }).join('')}</div>` : '<p class="muted2" style="margin:0">Tiada unsur yang perlu diberi perhatian khusus.</p>'}
+    ${cats.length ? `<div class="cdet">${cats.map(c => { const n = lv(c.k); return `<div><span class="an">${nasBars(n, 1)}${c.n} <em>${NAS_LV[n][0]}</em></span><p>${[...by[c.k]].slice(0, 3).map(t => esc(t.charAt(0).toUpperCase() + t.slice(1))).join('. ')}.</p></div>`; }).join('')}</div>` : '<p class="muted2" style="margin:0">Tiada unsur yang perlu diberi perhatian khusus.</p>'}
     <button class="btn btn-gl btn-sm" style="margin-top:12px" data-act="pubguide">Bagaimana LPF menilai</button></div>`;
 }
 function guideModal() {
@@ -4694,6 +4748,15 @@ function viewPawagam() {
       <div class="pillar"><span class="ic">${I.globe}</span><div><b>Orang awam boleh semak</b><p>QR yang sama menunjukkan klasifikasi, deskriptor dan sinopsis kepada penonton.</p></div></div></div></div>
   </div>`;
 }
+const PUBOP_SEED = [['LPF-2026-0141', 'sesuai', 'Babak aksi sesuai untuk 16. Anak remaja saya faham konteksnya.', 1], ['LPF-2026-0127', 'longgar', 'Terlalu banyak darah untuk 18 sekalipun; perlu nasihat yang lebih jelas.', 2], ['LPF-2026-0131', 'sesuai', 'Sesuai untuk keluarga.', 3]];
+function pubopCard() {
+  const own = (S.pubops || []).map(o => [o.film, o.k, o.text || '(tiada komen)', o.at]);
+  const rows = [...own, ...PUBOP_SEED.map(([f, k, t, d]) => [f, k, t, daysAgo(d, 20)])].slice(0, 6);
+  const K = { sesuai: ['Sesuai', 'st-Diluluskan'], ketat: ['Terlalu ketat', 'st-Menunggu'], longgar: ['Terlalu longgar', 'st-Ditolak'] };
+  return `<div class="card span-12"><div class="card-h"><h2>${I.msg}Pendapat awam tentang klasifikasi</h2><span class="chip st-Rujuk">${I.lock}Sulit · LPF sahaja</span></div><div class="card-b"><div class="opgrid">
+    ${rows.map(([fid, k, t, at]) => { const f = film(fid); const kk = K[k] || K.sesuai; return `<div class="mini-row">${f && f.decision ? badge(f.decision.rating, 26, true) : ''}<span style="flex:1;min-width:0"><b>${esc(f ? f.title : fid)}</b><small>«${esc(t)}» · ${fmtDate(at)}</small></span><span class="chip ${kk[1]}">${kk[0]}</span></div>`; }).join('')}
+    </div><p class="muted" style="margin:12px 0 0;font-size:11.5px">Dihantar oleh orang awam melalui halaman filem. Tidak dipaparkan kepada umum, pengedar atau pawagam.</p></div></div>`;
+}
 function pwMgmtNote() {
   pwState();
   const wk = S.pw.screens.filter(s => (new Date() - new Date(s.at)) / 864e5 <= 7).length; const fl = S.pw.flags[0];
@@ -4917,10 +4980,10 @@ const MB = [
   ['ai', '25 Nov', 'Penanda minit demi minit dengan warna kategori; keyakinan tidak pernah 100%; manusia memutuskan.', 'Lorong 8 kategori berwarna dan peratus keyakinan bagi setiap penanda.', 'pegawai', 'pegawai', { otab: 'semak', sel: 'LPF-2026-0148' }],
   ['ai', '25 Nov', 'Ada kategori selain 8 (cth. dialek); garis panduan berubah.', 'Kategori tambahan boleh dikonfigurasi; versi garis panduan direkod.', 'pengurusan', 'pengurusan', {}],
   ['ai', '26 Nov', 'Integrasi dengan sistem sedia ada; seni bina keselamatan oleh IT LPF.', 'Dinyatakan dalam tab Seni bina AWS.', 'utama', 'utama', { exTab: 'senibina' }],
-  ['awam', '26 Nov', 'Nasihat pengguna gaya Netflix: klasifikasi dan unsur di depan.', 'Deskriptor pada setiap filem, diluluskan LPF.', 'awam', 'awam', {}],
+  ['awam', '26 Nov', 'Nasihat pengguna gaya Netflix: klasifikasi dan unsur di depan.', 'Kesemua 8 kriteria pada setiap filem dengan meter 3 bar: hijau ringan, oren sederhana, merah kuat; diluluskan LPF.', 'awam', 'awam', {}],
   ['awam', '26 Nov', 'Paparan lokasi tayangan ialah keputusan LPF.', 'Suis paparan lokasi di Pengurusan (lalai: tidak dipaparkan).', 'pengurusan', 'pengurusan', {}],
   ['awam', '26 Nov', 'Sentimen awam (X, Threads) untuk kegunaan dalaman.', 'Kad Sentimen awam di Pengurusan sahaja.', 'pengurusan', 'pengurusan', {}],
-  ['awam', '25 Nov', 'Orang awam boleh memberi pendapat tentang filem yang diklasifikasi.', 'Borang pendapat pada halaman filem; tidak dipaparkan, masuk ke sentimen dalaman.', 'awam', 'awam', {}],
+  ['awam', '25 Nov', 'Orang awam boleh memberi pendapat tentang filem yang diklasifikasi.', 'Borang pendapat bertanda Sulit · antara anda dan LPF; tidak dipaparkan kepada umum, pengedar atau pawagam; LPF melihatnya di Pengurusan.', 'awam', 'awam', {}],
   ['awam', '26 Nov', 'Kira-kira 9,600 filem pada 2025.', 'Dirujuk dalam Papan Pemuka Pengurusan.', 'pengurusan', 'pengurusan', {}],
 ];
 function secMB() {
