@@ -212,6 +212,15 @@ function viewPawagam() {
       <div class="pillar"><span class="ic">${I.globe}</span><div><b>Orang awam boleh semak</b><p>QR yang sama menunjukkan klasifikasi, deskriptor dan sinopsis kepada penonton.</p></div></div></div></div>
   </div>`;
 }
+const PUBOP_SEED = [['LPF-2026-0141', 'sesuai', 'Babak aksi sesuai untuk 16. Anak remaja saya faham konteksnya.', 1], ['LPF-2026-0127', 'longgar', 'Terlalu banyak darah untuk 18 sekalipun; perlu nasihat yang lebih jelas.', 2], ['LPF-2026-0131', 'sesuai', 'Sesuai untuk keluarga.', 3]];
+function pubopCard() {
+  const own = (S.pubops || []).map(o => [o.film, o.k, o.text || '(tiada komen)', o.at]);
+  const rows = [...own, ...PUBOP_SEED.map(([f, k, t, d]) => [f, k, t, daysAgo(d, 20)])].slice(0, 6);
+  const K = { sesuai: ['Sesuai', 'st-Diluluskan'], ketat: ['Terlalu ketat', 'st-Menunggu'], longgar: ['Terlalu longgar', 'st-Ditolak'] };
+  return `<div class="card span-12"><div class="card-h"><h2>${I.msg}Pendapat awam tentang klasifikasi</h2><span class="chip st-Rujuk">${I.lock}Sulit · LPF sahaja</span></div><div class="card-b"><div class="opgrid">
+    ${rows.map(([fid, k, t, at]) => { const f = film(fid); const kk = K[k] || K.sesuai; return `<div class="mini-row">${f && f.decision ? badge(f.decision.rating, 26, true) : ''}<span style="flex:1;min-width:0"><b>${esc(f ? f.title : fid)}</b><small>«${esc(t)}» · ${fmtDate(at)}</small></span><span class="chip ${kk[1]}">${kk[0]}</span></div>`; }).join('')}
+    </div><p class="muted" style="margin:12px 0 0;font-size:11.5px">Dihantar oleh orang awam melalui halaman filem. Tidak dipaparkan kepada umum, pengedar atau pawagam.</p></div></div>`;
+}
 function pwMgmtNote() {
   pwState();
   const wk = S.pw.screens.filter(s => (new Date() - new Date(s.at)) / 864e5 <= 7).length; const fl = S.pw.flags[0];
@@ -435,10 +444,10 @@ const MB = [
   ['ai', '25 Nov', 'Penanda minit demi minit dengan warna kategori; keyakinan tidak pernah 100%; manusia memutuskan.', 'Lorong 8 kategori berwarna dan peratus keyakinan bagi setiap penanda.', 'pegawai', 'pegawai', { otab: 'semak', sel: 'LPF-2026-0148' }],
   ['ai', '25 Nov', 'Ada kategori selain 8 (cth. dialek); garis panduan berubah.', 'Kategori tambahan boleh dikonfigurasi; versi garis panduan direkod.', 'pengurusan', 'pengurusan', {}],
   ['ai', '26 Nov', 'Integrasi dengan sistem sedia ada; seni bina keselamatan oleh IT LPF.', 'Dinyatakan dalam tab Seni bina AWS.', 'utama', 'utama', { exTab: 'senibina' }],
-  ['awam', '26 Nov', 'Nasihat pengguna gaya Netflix: klasifikasi dan unsur di depan.', 'Deskriptor pada setiap filem, diluluskan LPF.', 'awam', 'awam', {}],
+  ['awam', '26 Nov', 'Nasihat pengguna gaya Netflix: klasifikasi dan unsur di depan.', 'Kesemua 8 kriteria pada setiap filem dengan meter 3 bar: hijau ringan, oren sederhana, merah kuat; diluluskan LPF.', 'awam', 'awam', {}],
   ['awam', '26 Nov', 'Paparan lokasi tayangan ialah keputusan LPF.', 'Suis paparan lokasi di Pengurusan (lalai: tidak dipaparkan).', 'pengurusan', 'pengurusan', {}],
   ['awam', '26 Nov', 'Sentimen awam (X, Threads) untuk kegunaan dalaman.', 'Kad Sentimen awam di Pengurusan sahaja.', 'pengurusan', 'pengurusan', {}],
-  ['awam', '25 Nov', 'Orang awam boleh memberi pendapat tentang filem yang diklasifikasi.', 'Borang pendapat pada halaman filem; tidak dipaparkan, masuk ke sentimen dalaman.', 'awam', 'awam', {}],
+  ['awam', '25 Nov', 'Orang awam boleh memberi pendapat tentang filem yang diklasifikasi.', 'Borang pendapat bertanda Sulit · antara anda dan LPF; tidak dipaparkan kepada umum, pengedar atau pawagam; LPF melihatnya di Pengurusan.', 'awam', 'awam', {}],
   ['awam', '26 Nov', 'Kira-kira 9,600 filem pada 2025.', 'Dirujuk dalam Papan Pemuka Pengurusan.', 'pengurusan', 'pengurusan', {}],
 ];
 function secMB() {

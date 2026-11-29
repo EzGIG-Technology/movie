@@ -1209,6 +1209,33 @@ body.pubmode .toast{color:var(--ink)}
 .popts{display:flex;flex-wrap:wrap;gap:6px}
 .popts button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
 .popts button.on{background:#fff;color:var(--midnight)}
+
+/* ===== v13: nasihat pengguna 3-bar meters, confidential opinions ===== */
+.nasl{display:flex;flex-direction:column;gap:6px}
+.nasr{display:grid;grid-template-columns:minmax(0,1fr) 96px 86px;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.nasr.none{background:rgba(255,255,255,.02)}
+.nasr .an{font-weight:600;font-size:13.5px;color:#fff}
+.nasr.none .an{color:rgba(243,238,254,.55)}
+.nb{display:inline-flex;gap:4px;align-items:center}
+.nb i{width:26px;height:8px;border-radius:4px;background:rgba(255,255,255,.14)}
+.nb.sm i{width:10px;height:6px;border-radius:3px}
+.nb.l1 i.on{background:#16A34A}
+.nb.l2 i.on{background:#F59E0B}
+.nb.l3 i.on{background:#DC2626}
+.nl{font-size:13px;text-align:right}
+.nl.l0{color:rgba(243,238,254,.45);font-weight:500}.nl.l1{color:#4ADE80}.nl.l2{color:#FBBF24}.nl.l3{color:#F87171}
+.naskey{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:rgba(243,238,254,.7)}
+.naskey span{display:inline-flex;align-items:center;gap:7px}
+.naskey.big{margin-top:14px;gap:18px;font-size:13px}
+.naskey.big b{color:#fff}
+.hadv span{display:inline-flex;align-items:center;gap:7px}
+.hadv span.nb{background:none!important;border:0!important;padding:0!important;gap:3px}
+.sulit{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#FDE68A;background:rgba(253,230,138,.12);border:1px solid rgba(253,230,138,.35);border-radius:999px;padding:3px 10px}
+.sulit svg{width:13px;height:13px}
+.popcard{border-color:rgba(253,230,138,.25)}
+.opgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+@media (max-width:760px){.opgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.nasr{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.nasr .nl{grid-column:2;grid-row:1}.nasr .nb{grid-column:1 / -1}}
 /* ===== TAPIS brand layer (identity system 1.0: pixel to play) ===== */
 :root{--midnight:#171342;--violet:#6D28D9;--magenta:#C026D3;--cloud:#F7F7FC;--brand-ink:#232239;--brand-line:#E4E2EF}
 body{background:radial-gradient(1100px 560px at 100% 0%,rgba(109,40,217,.08),transparent 60%),radial-gradient(900px 600px at 0% 100%,rgba(192,38,211,.05),transparent 60%),#F7F7FC}

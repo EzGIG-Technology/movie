@@ -5,9 +5,31 @@ function backdrop(f) { const m = media(f); return img((m.stills || [])[0]) || im
 function hasWide(f) { const m = media(f); return !!img((m.stills || [])[0]); }
 function runtime(m) { return m >= 60 ? `${Math.floor(m / 60)}j ${m % 60}m` : `${m}m`; }
 function relDate(f) { return addDays(f.decision.at, 6); }
-function advLevel(f, a) {
-  const c = ADV_CAT[a]; const v = c ? (f.ai.scores[c.k] || 0) : 30;
-  return v >= 60 ? ['Kuat', 3] : v >= 35 ? ['Sederhana', 2] : ['Ringan', 1];
+const NAS_LV = [['Tiada', '#3A3560'], ['Ringan', '#16A34A'], ['Sederhana', '#F59E0B'], ['Kuat', '#DC2626']];
+const NAS_BASE = { U: 12, P12: 26, '13': 42, '16': 58, '18': 74 };
+function pubScores(f) {
+  if (f._ps) return f._ps; const d = f.decision || {}; const sc = Object.assign({}, (f.ai && f.ai.scores) || {}); const r = rng(hashStr(f.id + 'nas'));
+  const adv = (d.advice || []).map(a => ADV_CAT[a] && ADV_CAT[a].k).filter(Boolean);
+  CATS.forEach(c => { if (sc[c.k] == null) sc[c.k] = adv.includes(c.k) ? Math.round((NAS_BASE[d.rating] || 30) + (r() * 14 - 6)) : Math.round(r() * 14); });
+  Object.defineProperty(f, '_ps', { value: sc, enumerable: false, configurable: true }); return sc;
+}
+// LPF-approved level per criterion: 0 tiada · 1 ringan (hijau) · 2 sederhana (oren) · 3 kuat (merah)
+function nasLevel(f, k) {
+  const v = pubScores(f)[k] || 0; const inAdv = ((f.decision || {}).advice || []).some(a => ADV_CAT[a] && ADV_CAT[a].k === k);
+  let n = v >= 65 ? 3 : v >= 40 ? 2 : v >= 18 ? 1 : 0;
+  if (inAdv && n === 0) n = 1; if (!inAdv && n > 1) n = 1;
+  const r = (f.decision || {}).rating; const cap = { U: 1, P12: 1, '13': 2, '16': 3, '18': 3 }[r] || 3; const floor = { U: 0, P12: 1, '13': 2, '16': 2, '18': 3 }[r] || 0;
+  const sc = pubScores(f); const advK = ((f.decision || {}).advice || []).map(a => ADV_CAT[a] && ADV_CAT[a].k).filter(Boolean);
+  const top = advK.sort((a, b) => (sc[b] || 0) - (sc[a] || 0))[0];
+  if (k === top) n = Math.max(n, floor);
+  return Math.min(n, cap);
+}
+function advLevel(f, a) { const c = ADV_CAT[a]; const n = c ? Math.max(1, nasLevel(f, c.k)) : 1; return [NAS_LV[n][0], n]; }
+function nasBars(n, sm) { return `<span class="nb ${sm ? 'sm' : ''} l${n}" role="img" aria-label="${NAS_LV[n][0]}">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`; }
+function nasHTML(f) {
+  const rows = CATS.map(c => ({ c, n: nasLevel(f, c.k) })).sort((a, b) => b.n - a.n);
+  return `<div class="nasl">${rows.map(({ c, n }) => `<div class="nasr ${n ? '' : 'none'}"><span class="an">${esc(c.n)}</span>${nasBars(n)}<b class="nl l${n}">${NAS_LV[n][0]}</b></div>`).join('')}</div>
+    <div class="naskey"><span>${nasBars(1, 1)}Ringan</span><span>${nasBars(2, 1)}Sederhana</span><span>${nasBars(3, 1)}Kuat</span><span>${nasBars(0, 1)}Tiada</span></div>`;
 }
 const AGE = { U: 0, P12: 12, '13': 13, '16': 16, '18': 18 };
 function pPoster(f, cls = '') {
@@ -39,7 +61,7 @@ function pHero(list) {
       <div class="hc"><div class="hl"><span class="hk">${i === 0 ? 'Baru diklasifikasi' : 'Pilihan minggu ini'} · ${f.platform}</span><h1>${esc(f.title)}</h1>
         <div class="hm">${badge(f.decision.rating, 46, true)}<span class="ndesc">${esc(descLine(f))}</span><span>${f.year}</span><span>${f.genre}</span><span>${runtime(f.min)}</span><span>${f.lang}</span></div>
         <p>${esc(f.synopsis)}</p>
-        <div class="hadv">${f.decision.advice.length ? f.decision.advice.map(a => `<span>${a} · ${advLevel(f, a)[0].toLowerCase()}</span>`).join('') : '<span>Tiada nasihat pengguna</span>'}</div>
+        <div class="hadv">${f.decision.advice.length ? f.decision.advice.map(a => `<span>${nasBars(advLevel(f, a)[1], 1)}${a} · ${advLevel(f, a)[0].toLowerCase()}</span>`).join('') : '<span>Tiada nasihat pengguna</span>'}</div>
         <div class="hbtns"><button class="btn btn-w btn-lg" data-act="pubfilm" data-id="${f.id}">Butiran klasifikasi ${I.arrow}</button><button class="btn btn-gl btn-lg" data-act="pubverify" data-c="${f.cert}">${I.shield}Sahkan sijil</button></div></div>
         ${wide ? '' : `<div class="hr">${pPoster(f, 'big')}</div>`}</div></div>`; }).join('')}
     <div class="hdots">${slides.map((f, i) => `<button class="${i === n ? 'on' : ''}" data-act="hero" data-n="${i}" aria-label="${esc(f.title)}"><span><i></i></span><small>${esc(f.title)}</small></button>`).join('')}</div>
@@ -50,7 +72,8 @@ function pGuide() {
   const ex = { U: 'Tiada atau sangat sedikit unsur yang membimbangkan.', P12: 'Unsur ringan seperti aksi kartun, bahasa kasar ringan atau suasana menakutkan sekejap.', '13': 'Keganasan sederhana tanpa darah berlebihan, bahasa kesat terhad, tema matang.', '16': 'Keganasan dengan darah, bahasa kesat berulang, unsur dadah atau seram yang kuat.', '18': 'Keganasan grafik, tema dewasa yang berat atau kandungan yang kuat secara berterusan.' };
   return `<section class="pguide" id="panduan"><div class="prh"><h2>Panduan klasifikasi</h2><span>Apa maksud setiap label</span></div>
     <div class="pg5">${RATINGS.map(r => `<div class="pgc" style="--rc:${RCOL[r]}">${badge(r, 58)}<b>${who[r]}</b><p>${ex[r]}</p><div class="ageb"><i style="left:${AGE[r] / 18 * 100}%"></i></div><small class="agel"><span>0</span><span>12</span><span>18+</span></small></div>`).join('')}</div>
-    <div class="padv"><b>Nasihat pengguna (deskriptor)</b><span>Setiap judul dipaparkan seperti «18 · keganasan · bahasa kesat», dengan tahap ringan, sederhana atau kuat:</span><div>${CATS.map(c => `<span class="ac"><i style="background:${c.c}"></i>${c.adv}</span>`).join('')}</div></div></section>`;
+    <div class="padv"><b>Nasihat pengguna: lapan kriteria, tiga tahap</b><span>Setiap filem menunjukkan tahap bagi kesemua lapan kriteria saringan LPF:</span><div>${CATS.map(c => `<span class="ac">${c.n}</span>`).join('')}</div>
+      <div class="naskey big"><span>${nasBars(1)}<b>Ringan</b> · satu bar hijau</span><span>${nasBars(2)}<b>Sederhana</b> · dua bar oren</span><span>${nasBars(3)}<b>Kuat</b> · tiga bar merah</span><span>${nasBars(0)}<b>Tiada</b> · tidak dikesan</span></div></div></section>`;
 }
 function pVerify() {
   const v = ui.verify; let res = '';
@@ -97,15 +120,16 @@ function pDetail(f) {
         <p class="syn">${esc(f.synopsis)}</p>
         <div class="hbtns"><button class="btn btn-w" data-act="cert" data-id="${f.id}">${I.doc}Lihat sijil digital</button><button class="btn btn-gl" data-act="pubreport">Lapor kandungan</button></div></div></div></div></section>
   <main class="pmain"><div class="pd-cols">
-    <div class="pcard2"><h2>Nasihat pengguna</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Deskriptor kandungan yang menerangkan mengapa filem ini diberi klasifikasi ${d.rating}, serta tahapnya.</p>${d.advice.length ? `<div class="advl">${d.advice.map(a => { const [t, n] = advLevel(f, a); const c = ADV_CAT[a]; return `<div class="adr"><span class="an"><i style="background:${c ? c.c : '#D8B4FE'}"></i>${a}</span><span class="lv">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}" style="--c:${c ? c.c : '#D8B4FE'}"></i>`).join('')}</span><b>${t}</b></div>`; }).join('')}</div>` : '<p class="muted2">Tiada nasihat pengguna bagi judul ini.</p>'}
+    <div class="pcard2"><h2>Nasihat pengguna</h2><p class="muted2" style="font-size:12.5px;margin:-4px 0 12px">Tahap bagi lapan kriteria saringan LPF, seperti yang diluluskan oleh panel untuk klasifikasi ${d.rating}. Satu bar hijau: ringan · dua bar oren: sederhana · tiga bar merah: kuat.</p>${nasHTML(f)}
       <h3 style="margin-top:22px">Kesesuaian umur</h3><div class="agebar">${[0, 6, 12, 13, 16, 18].map(a => `<span class="${a >= AGE[d.rating] || (d.rating === 'P12' && a < 12) ? 'ok' : ''} ${d.rating === 'P12' && a < 12 ? 'pg' : ''}">${a === 18 ? '18+' : a}</span>`).join('')}</div>
       <p class="muted2" style="font-size:12.5px">${d.rating === 'P12' ? 'Kanak-kanak bawah 12 tahun boleh menonton dengan bimbingan ibu bapa.' : d.rating === 'U' ? 'Sesuai untuk semua peringkat umur.' : `Tidak sesuai untuk penonton bawah ${AGE[d.rating]} tahun.`}</p></div>
     <div class="pcard2"><h2>Rekod klasifikasi rasmi</h2><div class="vrow">${qr(f.cert, 96)}<div><span class="okchip">${I.check}Sijil sah</span><b class="mono">${f.cert}</b><small>Diputuskan ${fmtDate(d.at)} · Lembaga Penapisan Filem</small></div></div>
       <dl class="pdl"><dt>Tarikh tayangan</dt><dd>${fmtDate(relDate(f))}</dd><dt>Pemohon</dt><dd>${esc(f.dist)}</dd><dt>Bahasa</dt><dd>${f.lang}${f.lang !== 'Bahasa Melayu' ? ' · sari kata BM' : ''}</dd><dt>Durasi diluluskan</dt><dd>${f.min} minit</dd><dt>No. rujukan</dt><dd class="mono">${f.id}</dd></dl>${pLoc(f)}</div>
-    <div class="pcard2"><h2>Pendapat anda</h2><p class="muted2" style="margin:0 0 10px;font-size:13px">Pendapat dihantar kepada LPF dan tidak dipaparkan secara awam. Ia dimasukkan dalam pemantauan sentimen dalaman.</p>
+    <div class="pcard2 popcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Pendapat anda</h2><span class="sulit">${I.lock}Sulit · antara anda dan LPF</span></div>
+      <p class="muted2" style="margin:0 0 12px;font-size:13px">Pendapat anda adalah <b style="color:#fff">sulit antara anda dan Lembaga Penapisan Filem</b>. Ia <b style="color:#fff">tidak akan dipaparkan kepada umum</b>, dan tidak dikongsi dengan pengedar atau pawagam. LPF menggunakannya untuk pemantauan dalaman sahaja.</p>
       <div class="popts">${[['sesuai', 'Klasifikasi sesuai'], ['ketat', 'Terlalu ketat'], ['longgar', 'Terlalu longgar']].map(([k, n]) => `<button class="${ui.pubOp === k ? 'on' : ''}" data-act="pubopk" data-v="${k}">${n}</button>`).join('')}</div>
       <label class="sr" for="pubopt">Komen</label><textarea class="inp" id="pubopt" placeholder="Komen ringkas (pilihan)" style="min-height:60px;margin-top:10px"></textarea>
-      <button class="btn btn-w btn-sm" style="margin-top:10px" data-act="pubop" data-id="${f.id}">Hantar pendapat</button></div>
+      <button class="btn btn-w btn-sm" style="margin-top:10px" data-act="pubop" data-id="${f.id}">${I.lock}Hantar secara sulit kepada LPF</button></div>
   </div>${pRow('Judul serupa', sim)}</main>`;
 }
 let heroTimer = null;
